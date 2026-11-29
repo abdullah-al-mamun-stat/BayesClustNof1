@@ -8,3 +8,16 @@ bibentry(
                       "Local versus global borrowing of patient-specific treatment effects in series of N-of-1 trials: a Bayesian home-host clustering model.",
                       "Manuscript in preparation. R package BayesClustNof1 version 0.3.0.")
 )
+
+bibentry(
+  bibtype = "Manual",
+  title   = "{BayesClustNof1}: {B}ayesian Clustering and Hierarchical Models for Series of {N}-of-1 Trials",
+  author  = c(person("M. Abdullah", "Al-Mamun"), person("Andrew G.", "Chapple")),
+  year    = "2026",
+  note    = "R package version 0.3.0",
+  doi     = "10.5281/zenodo.24647903",
+  url     = "https://github.com/abdullah-al-mamun-stat/BayesClustNof1",
+  textVersion = paste("Al-Mamun, M. A. and Chapple, A. G. (2026).",
+                      "BayesClustNof1: Bayesian Clustering and Hierarchical Models for Series of N-of-1 Trials.",
+                      "R package version 0.3.0. https://doi.org/10.5281/zenodo.24647903")
+)

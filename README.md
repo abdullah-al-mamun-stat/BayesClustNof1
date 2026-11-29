@@ -1,5 +1,7 @@
 # BayesClustNof1
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24647903.svg)](https://doi.org/10.5281/zenodo.24647903)
+
 Bayesian clustering and hierarchical models for series of N-of-1 trials.
 
 When several patients complete N-of-1 trials with a common protocol, the
