@@ -1,6 +1,6 @@
 Package: BayesClustNof1
 Title: Bayesian Clustering and Hierarchical Models for Series of N-of-1 Trials
-Version: 0.1.0
+Version: 0.3.0
 Authors@R: c(
     person("M. Abdullah", "Al-Mamun", email = "abdullah.al.mamun.stat@gmail.com",
            role = c("aut", "cre")),

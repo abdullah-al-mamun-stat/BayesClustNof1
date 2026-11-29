@@ -46,14 +46,17 @@ reanalysis of the Raynaud data (`raynaud`) from the paper.
 
 | Function | Model |
 |---|---|
-| `clustering_sampler()` | home–host clustering model |
+| `clustering_sampler()` | home–host clustering model; `clust_prob = 0` gives the hierarchical model and `clust_prob = 1` complete pooling |
 | `hierarchical_sampler()` | hierarchical model (half-Cauchy priors on the between-patient SDs); with `sigma_sq_mu = 25, sigma_sq_beta = 25`, the no-pooling reference |
 | `estimate_partition()` | partition minimising the posterior expected variation of information |
 
 ## Reproducibility
 
-Version 0.1.0 contains the code that produced all results in the paper. With
-the same seeds, the package gives posterior draws identical to those reported.
+Version 0.3.0 contains the code that produced all results in the paper. With the same seeds,
+the package gives posterior draws identical to those reported. Its clustering sampler picks a
+patient at random N times per iteration: a home proposes to join another home with all its guests
+(cluster move) or to split off part of its cluster, and a guest proposes to return home or switch
+host. `sampler = "lone-home"` gives the sampler of versions 0.1.x.
 
 ## Citation
 

@@ -26,7 +26,8 @@ clustering_sampler(
   q_sd_mu = 1,
   q_sd_beta = 1,
   ar1 = FALSE,
-  rho_jump = 0.05
+  rho_jump = 0.05,
+  sampler = c("one-sweep", "lone-home")
 )
 }
 \arguments{
@@ -44,7 +45,11 @@ clustering_sampler(
 
 \item{P}{Period position within a block, e.g. 1 and 2 (lowest level = reference).}
 
-\item{clust_prob}{Clustering probability \eqn{p_c} (strictly between 0 and 1).}
+\item{clust_prob}{Clustering probability \eqn{p_c}, with \eqn{0 \le p_c \le 1}.
+With \code{clust_prob = 0} every patient is its own cluster and the model is the
+hierarchical model (as fitted by \code{\link{hierarchical_sampler}}); with
+\code{clust_prob = 1} all patients form one cluster (complete pooling: one
+baseline and one treatment effect for all patients).}
 
 \item{p_zeta_alpha, p_zeta_gamma, p_zeta_delta}{Prior inclusion probabilities.}
 
@@ -55,24 +60,36 @@ clustering_sampler(
 \item{tau_sq_mu_fixed, tau_sq_beta_fixed}{\code{NULL} = estimate the base
 variance (default, as in the paper); a number fixes it.}
 
-\item{q_sd_mu, q_sd_beta}{Standard deviation of the return-home proposal.}
+\item{q_sd_mu, q_sd_beta}{Standard deviation of the proposal for a new home value
+(return-home and split moves).}
 
 \item{ar1}{Logical; AR(1) errors within each treatment period.}
 
 \item{rho_jump}{Random-walk standard deviation for \code{atanh(rho)}.}
+
+\item{sampler}{\code{"one-sweep"} (default) for the moves described above, or
+\code{"lone-home"} for the sampler of versions 0.1.x (identical draws), in which only
+a home without guests can merge; \code{"lone-home"} cannot be combined with
+\code{clust_prob = 1}.}
 }
 \value{
 As \code{\link{hierarchical_sampler}}, plus \code{coclustering_mu},
 \code{coclustering_beta}, \code{n_clusters_summary} and
 \code{clustering_summary} (posterior probability that each subject is a home).
+\code{raw} also holds the numbers of accepted clustering moves in each iteration
+(\code{accept_mu}, \code{accept_beta}).
 }
 \description{
 Fits the home-host clustering model (indicators \code{zeta_mu},
 \code{zeta_beta}; prior \eqn{p(\zeta) \propto r^{N-K}},
 \eqn{r = p_c/(1-p_c)}). Home values have a
 proper base distribution \eqn{N(m, \tau^2)} (m flat, \eqn{\tau} half-Cauchy),
-so the hierarchical model is the limit \eqn{p_c \to 0}. The merge, switch
-and return-home moves use acceptance probabilities derived from detailed
-balance, and home values are drawn exactly. Design effects, error variance and AR(1) as in
-\code{\link{hierarchical_sampler}}.
+so \eqn{p_c = 0} gives the hierarchical model and \eqn{p_c = 1} complete
+pooling (one cluster). Each iteration makes \eqn{N} moves, each with an
+acceptance probability derived from detailed balance: a patient is picked at
+random; a home (with or without guests) proposes a cluster move (it and all its
+guests join another home) or a split (two or more of its guests leave to form a
+new cluster), with probability 1/2 each; a guest proposes to return home or to
+switch host, with probability 1/2 each. Home values are then drawn exactly.
+Design effects, error variance and AR(1) as in \code{\link{hierarchical_sampler}}.
 }

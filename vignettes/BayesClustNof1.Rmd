@@ -41,8 +41,12 @@ $\mu_i$ and $\beta_i$:
   $p(\boldsymbol\zeta) \propto r^{N-K}$ with $r = p_c/(1-p_c)$, where $K$ is
   the number of homes (clusters) and $p_c$ is the clustering probability.
   Patients borrow exactly within a cluster and partially across clusters.
-  As $p_c \to 0$ every patient is its own home and the model becomes the
-  hierarchical model.
+  `clust_prob = 0` gives the hierarchical model (every patient is its own
+  home) and `clust_prob = 1` complete pooling (all patients in one cluster,
+  sharing one baseline and one treatment effect). In each iteration the
+  sampler picks a patient $N$ times: a home proposes to join another home with
+  all its guests or to split off part of its cluster, and a guest proposes to
+  return home or to switch host.
 * **No-pooling reference**: the hierarchical model with the between-patient
   variances fixed at 25 (`hierarchical_sampler(..., sigma_sq_mu = 25, sigma_sq_beta = 25)`),
   so that each $\beta_i$ is estimated almost entirely from the patient's own data.

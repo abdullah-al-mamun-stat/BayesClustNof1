@@ -9,11 +9,20 @@
 //   fit <- clustering_sampler_cpp_corrected(iter, ID, Y, A, t, B, P, clust_prob = 0.3)
 //
 // tau_sq_mu_fixed / tau_sq_beta_fixed: negative (default) = estimate the
-// base variance (half-Cauchy); positive = fix it. The corrected MIXED
-// sampler is this function with tau_sq_*_fixed = 25 (see mixed_sampler_cpp_corrected).
+// base variance (half-Cauchy); positive = fix it (e.g. 25 for fixed base
+// variances, as in the original comparator).
 // zeta_mu / zeta_beta are returned 1-based, as in R.
+//
+// Version 0.3.0: the clustering moves are the one-sweep moves of
+// NOF1_ONESWEEP.h (the algorithm of the dissertation, Figure 3.4, with the
+// split as the reverse of the cluster move and acceptance ratios from detailed
+// balance): N times, pick a patient i; a home proposes a cluster move (i and all
+// its guests join another home) or a split (2 or more of its guests leave as a
+// new cluster), 1/2 each; a guest proposes return home or switch host, 1/2 each.
+// clust_prob = 1 (complete pooling: one cluster) is allowed.
+// sampler = 0 gives the lone-home moves of version 0.1.x (identical draws).
 // =====================================================================
-#include "NOF1_COMMON_CORRECTED.h"   // shared helpers (in this src folder)
+#include "NOF1_ONESWEEP.h"   // one-sweep moves; includes NOF1_COMMON_CORRECTED.h (in this src folder)
 
 // [[Rcpp::export]]
 List clustering_sampler_cpp_corrected(const int iter,
@@ -32,9 +41,12 @@ List clustering_sampler_cpp_corrected(const int iter,
                                       const double q_sd_mu   = 1.0,
                                       const double q_sd_beta = 1.0,
                                       const bool   ar1 = false,
-                                      const double rho_jump = 0.05) {
+                                      const double rho_jump = 0.05,
+                                      const int    sampler = 1) {   // clustering moves: 1 = one-sweep (default), 0 = lone-home moves of version 0.1.x
 
-  if (clust_prob <= 0.0 || clust_prob >= 1.0) stop("clust_prob must be strictly between 0 and 1.");
+  if (clust_prob < 0.0 || clust_prob > 1.0) stop("clust_prob must be in [0, 1]; 0 gives the hierarchical model, 1 complete pooling.");
+  if (sampler != 0 && sampler != 1) stop("sampler must be 1 (one-sweep) or 0 (lone-home moves).");
+  if (clust_prob == 1.0 && sampler == 0) stop("clust_prob = 1 needs the one-sweep moves: use sampler = \"one-sweep\" (the default).");
   const double r_odds = clust_prob / (1.0 - clust_prob);
 
   const Design d = make_design_corrected(ID, Y, A, t, B, P);
@@ -92,14 +104,18 @@ List clustering_sampler_cpp_corrected(const int iter,
     // (4) clustering of mu
     for (int j = 0; j < N_tot; ++j) r[j] = tr.Ys[j] - beta[d.ID0[j]] * tr.As[j] - nuis[j];
     subject_TZ(tr.X0, r, d.obs_by_subj, Tv, Zv);
-    accept_mu_store[jj] = update_clusters_corrected(zeta_mu, mu, Tv, Zv, sig2, m_mu, tau_mu, r_odds, q_sd_mu);
+    accept_mu_store[jj] = (sampler == 1)
+      ? update_clusters_onesweep(zeta_mu, mu, Tv, Zv, sig2, m_mu, tau_mu, r_odds, q_sd_mu)
+      : update_clusters_corrected(zeta_mu, mu, Tv, Zv, sig2, m_mu, tau_mu, r_odds, q_sd_mu);
     { dvec hv; for (int i = 0; i < N_id; ++i) if (zeta_mu[i] == i) hv.push_back(mu[i]);
       update_base_corrected(hv, m_mu, tau_mu, a_mu, A_tau_mu, fix_mu); }
 
     // (5) clustering of beta
     for (int j = 0; j < N_tot; ++j) r[j] = tr.Ys[j] - mu[d.ID0[j]] * tr.X0[j] - nuis[j];
     subject_TZ(tr.As, r, d.obs_by_subj, Tv, Zv);
-    accept_beta_store[jj] = update_clusters_corrected(zeta_beta, beta, Tv, Zv, sig2, m_beta, tau_beta, r_odds, q_sd_beta);
+    accept_beta_store[jj] = (sampler == 1)
+      ? update_clusters_onesweep(zeta_beta, beta, Tv, Zv, sig2, m_beta, tau_beta, r_odds, q_sd_beta)
+      : update_clusters_corrected(zeta_beta, beta, Tv, Zv, sig2, m_beta, tau_beta, r_odds, q_sd_beta);
     { dvec hv; for (int i = 0; i < N_id; ++i) if (zeta_beta[i] == i) hv.push_back(beta[i]);
       update_base_corrected(hv, m_beta, tau_beta, a_beta, A_tau_beta, fix_beta); }
 
@@ -132,28 +148,4 @@ List clustering_sampler_cpp_corrected(const int iter,
   out["trt_levels"] = lev["trt_levels"]; out["block_levels"] = lev["block_levels"];
   out["period_levels"] = lev["period_levels"];
   return out;
-}
-
-// Corrected MIXED sampler: clustering model with base variances fixed (25)
-// [[Rcpp::export]]
-List mixed_sampler_cpp_corrected(const int iter,
-                                 SEXP ID, SEXP Y, SEXP A, SEXP t, SEXP B, SEXP P,
-                                 const double clust_prob     = 0.3,
-                                 const double p_zeta_alpha   = 0.1,
-                                 const double p_zeta_gamma   = 0.1,
-                                 const double p_zeta_delta   = 0.1,
-                                 const double sigma_sq_alpha = 1.0,
-                                 const double sigma_sq_gamma = 1.0,
-                                 const double sigma_sq_delta = 1.0,
-                                 const double sigma_sq_mu    = 25.0,
-                                 const double sigma_sq_beta  = 25.0,
-                                 const double q_sd_mu   = 1.0,
-                                 const double q_sd_beta = 1.0,
-                                 const bool   ar1 = false,
-                                 const double rho_jump = 0.05) {
-  return clustering_sampler_cpp_corrected(iter, ID, Y, A, t, B, P, clust_prob,
-                                          p_zeta_alpha, p_zeta_gamma, p_zeta_delta,
-                                          sigma_sq_alpha, sigma_sq_gamma, sigma_sq_delta,
-                                          5.0, 1.0, sigma_sq_mu, sigma_sq_beta,
-                                          q_sd_mu, q_sd_beta, ar1, rho_jump);
 }
