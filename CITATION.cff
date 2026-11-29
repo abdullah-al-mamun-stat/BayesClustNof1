@@ -4,6 +4,13 @@ type: software
 title: "BayesClustNof1: Bayesian Clustering and Hierarchical Models for Series of N-of-1 Trials"
 version: 0.3.0
 doi: 10.5281/zenodo.24647903
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24647903
+    description: "Version 0.3.0 (the version used for all results in the paper)"
+  - type: doi
+    value: 10.5281/zenodo.24429339
+    description: "All versions (resolves to the latest version)"
 date-released: 2026-11-29
 license: MIT
 repository-code: "https://github.com/abdullah-al-mamun-stat/BayesClustNof1"

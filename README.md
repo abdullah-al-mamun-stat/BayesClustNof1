@@ -1,6 +1,6 @@
 # BayesClustNof1
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24647903.svg)](https://doi.org/10.5281/zenodo.24647903)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24429339.svg)](https://doi.org/10.5281/zenodo.24429339)
 
 Bayesian clustering and hierarchical models for series of N-of-1 trials.
 
