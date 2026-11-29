@@ -66,6 +66,11 @@ Al-Mamun, M. A. and Chapple, A. G. (2026). Local versus global borrowing of
 patient-specific treatment effects in series of N-of-1 trials: a Bayesian
 home–host clustering model. Manuscript in preparation.
 
+Software: Al-Mamun, M. A. and Chapple, A. G. (2026). BayesClustNof1: Bayesian
+Clustering and Hierarchical Models for Series of N-of-1 Trials. R package
+version 0.3.0. https://doi.org/10.5281/zenodo.24647903 (this version; all
+versions: https://doi.org/10.5281/zenodo.24429339).
+
 See `citation("BayesClustNof1")`.
 
 ## License
