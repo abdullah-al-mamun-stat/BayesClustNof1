@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/abdullah-al-mamun-stat/BayesClustNof1/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/abdullah-al-mamun-stat/BayesClustNof1/blob/v0.4.0/inst/CITATION)
 
 Al-Mamun, M. A. and Chapple, A. G. (2026). Local versus global borrowing
 of patient-specific treatment effects in series of N-of-1 trials: a
