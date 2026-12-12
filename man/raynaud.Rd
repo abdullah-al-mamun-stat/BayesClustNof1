@@ -17,7 +17,7 @@ A data frame with 1,537 rows, sorted by patient, block, week and day:
 }
 }
 \source{
-Roustit M, Giai J, Gaget O, et al. (2018). Data from: On-demand
+Roustit M, Giai J, Gaget O, et al. (2019). Data from: On-demand
 sildenafil as a treatment for Raynaud phenomenon: a series of n-of-1 trials.
 Dryad Digital Repository, \doi{10.5061/dryad.c670tq2} (CC0 1.0).
 }

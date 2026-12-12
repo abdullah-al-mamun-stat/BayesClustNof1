@@ -1,0 +1,51 @@
+url: https://abdullah-al-mamun-stat.github.io/BayesClustNof1/
+
+template:
+  bootstrap: 5
+  math-rendering: mathjax
+
+authors:
+  Md. Abdullah Al-Mamun:
+    href: https://github.com/abdullah-al-mamun-stat
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+- title: Get started
+  contents:
+  - BayesClustNof1
+- title: Guide
+  desc: >
+    Global and local borrowing of patient-specific treatment effects in a
+    series of N-of-1 trials: the hierarchical model, the home-host clustering
+    model and its alternatives, with worked analyses using this package.
+  contents:
+  - articles/nof1-borrowing-guide
+
+reference:
+- title: Fitting the models
+  contents:
+  - nof1_fit
+  - patient_effects
+- title: Samplers
+  contents:
+  - clustering_sampler
+  - hierarchical_sampler
+  - dp_sampler
+  - exnex_sampler
+  - mem_fit
+- title: Priors and partitions
+  contents:
+  - prior_n_clusters
+  - calibrate_dp_kappa
+  - estimate_partition
+- title: Data
+  contents:
+  - nof1_example
+  - raynaud
+- title: Package
+  contents:
+  - BayesClustNof1-package

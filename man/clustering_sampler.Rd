@@ -27,7 +27,10 @@ clustering_sampler(
   q_sd_beta = 1,
   ar1 = FALSE,
   rho_jump = 0.05,
-  sampler = c("one-sweep", "lone-home")
+  sampler = c("one-sweep", "lone-home"),
+  estimate_pc = FALSE,
+  pc_prior = c(1, 1),
+  pc_step = 1.5
 )
 }
 \arguments{
@@ -49,7 +52,9 @@ clustering_sampler(
 With \code{clust_prob = 0} every patient is its own cluster and the model is the
 hierarchical model (as fitted by \code{\link{hierarchical_sampler}}); with
 \code{clust_prob = 1} all patients form one cluster (complete pooling: one
-baseline and one treatment effect for all patients).}
+baseline and one treatment effect for all patients). With
+\code{estimate_pc = TRUE} it is the starting value of both clustering
+probabilities and must lie strictly between 0 and 1.}
 
 \item{p_zeta_alpha, p_zeta_gamma, p_zeta_delta}{Prior inclusion probabilities.}
 
@@ -71,13 +76,26 @@ variance (default, as in the paper); a number fixes it.}
 \code{"lone-home"} for the sampler of versions 0.1.x (identical draws), in which only
 a home without guests can merge; \code{"lone-home"} cannot be combined with
 \code{clust_prob = 1}.}
+
+\item{estimate_pc}{Logical; if \code{TRUE}, the clustering probabilities of
+\eqn{\mu} and \eqn{\beta} are estimated (separately), each with the prior
+\code{pc_prior}. With \code{FALSE} (default) the draws are identical to
+version 0.3.0.}
+
+\item{pc_prior}{Shape parameters \code{c(a, b)} of the Beta prior on each
+clustering probability when \code{estimate_pc = TRUE}.}
+
+\item{pc_step}{Standard deviation of the random walk on \eqn{logit(p_c)}.}
 }
 \value{
 As \code{\link{hierarchical_sampler}}, plus \code{coclustering_mu},
-\code{coclustering_beta}, \code{n_clusters_summary} and
+\code{coclustering_beta} (posterior similarity matrices: the posterior
+probability that two patients share a cluster), \code{n_clusters_summary} and
 \code{clustering_summary} (posterior probability that each subject is a home).
 \code{raw} also holds the numbers of accepted clustering moves in each iteration
-(\code{accept_mu}, \code{accept_beta}).
+(\code{accept_mu}, \code{accept_beta}). With \code{estimate_pc = TRUE}, the
+draws of the clustering probabilities are in \code{posterior_samples$pc_mu}
+and \code{posterior_samples$pc_beta} and are summarised in \code{other_summary}.
 }
 \description{
 Fits the home-host clustering model (indicators \code{zeta_mu},
@@ -92,4 +110,31 @@ guests join another home) or a split (two or more of its guests leave to form a
 new cluster), with probability 1/2 each; a guest proposes to return home or to
 switch host, with probability 1/2 each. Home values are then drawn exactly.
 Design effects, error variance and AR(1) as in \code{\link{hierarchical_sampler}}.
+}
+\details{
+With \code{estimate_pc = TRUE}, the clustering probabilities of the baselines
+and of the treatment effects are estimated, each with a
+\eqn{Beta(a, b)} prior (\code{pc_prior = c(a, b)}). Because the prior on the
+indicators has the closed-form normalizing constant
+\eqn{Z(r) = \sum_{K=1}^{N} \binom{N}{K} K^{N-K} r^{N-K}} (see
+\code{\link{prior_n_clusters}}), each \eqn{p_c} is updated after its
+clustering moves by a random-walk Metropolis step on \eqn{logit(p_c)}. This is
+the model recommended as the default in the paper (\code{pc_prior = c(1, 1)}).
+}
+\examples{
+d <- nof1_example
+set.seed(1)
+fit <- clustering_sampler(iter = 2000, ID = d$ID, Y = d$Y, A = d$A, t = d$t,
+                          B = d$B, P = d$P, clust_prob = 0.3, ar1 = TRUE)
+fit$subject_summary
+\donttest{
+# clustering probability estimated (the default recommended in the paper)
+set.seed(1)
+fit_pc <- clustering_sampler(iter = 4000, ID = d$ID, Y = d$Y, A = d$A, t = d$t,
+                             B = d$B, P = d$P, ar1 = TRUE, estimate_pc = TRUE)
+fit_pc$other_summary
+}
+}
+\seealso{
+\code{\link{nof1_fit}} for a single interface to all models.
 }

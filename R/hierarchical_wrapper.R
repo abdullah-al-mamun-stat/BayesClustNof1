@@ -32,11 +32,15 @@
 #'   \code{other_summary}, Rao-Blackwellised inclusion probabilities, and the
 #'   raw sampler output in \code{raw}.
 #' @examples
-#' \dontrun{
-#' fit <- hierarchical_sampler(iter = 20000, ID = dat$ID, Y = dat$Y, A = dat$A,
-#'                             t = dat$t, B = dat$B, P = dat$P)
+#' d <- nof1_example
+#' set.seed(1)
+#' fit <- hierarchical_sampler(iter = 2000, ID = d$ID, Y = d$Y, A = d$A,
+#'                             t = d$t, B = d$B, P = d$P, ar1 = TRUE)
 #' fit$subject_summary
-#' }
+#' # no-pooling reference: between-patient variances fixed at 25
+#' fit_np <- hierarchical_sampler(iter = 2000, ID = d$ID, Y = d$Y, A = d$A, t = d$t,
+#'                                B = d$B, P = d$P, sigma_sq_mu = 25, sigma_sq_beta = 25)
+#' @seealso \code{\link{nof1_fit}} for a single interface to all models.
 #' @export
 hierarchical_sampler <- function(iter, ID, Y, A, t, B, P,
                                  p_zeta_alpha = 0.1, p_zeta_gamma = 0.1, p_zeta_delta = 0.1,

@@ -42,7 +42,7 @@
 #'   \item{P}{position of the week among the two retained weeks of its block (1 = earlier)}
 #'   \item{week}{week number within the patient's trial (\code{semaine_patient})}
 #' }
-#' @source Roustit M, Giai J, Gaget O, et al. (2018). Data from: On-demand
+#' @source Roustit M, Giai J, Gaget O, et al. (2019). Data from: On-demand
 #'   sildenafil as a treatment for Raynaud phenomenon: a series of n-of-1 trials.
 #'   Dryad Digital Repository, \doi{10.5061/dryad.c670tq2} (CC0 1.0).
 #' @references Roustit M, Giai J, Gaget O, et al. (2018). On-demand sildenafil

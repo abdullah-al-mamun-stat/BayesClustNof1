@@ -1,3 +1,35 @@
+# BayesClustNof1 0.4.0
+
+* Every model of the paper is now in the package, with posterior draws identical to the code that
+  produced the paper's results (same seeds):
+  * `clustering_sampler(..., estimate_pc = TRUE)`: the clustering probabilities of the baselines
+    and of the treatment effects are estimated, each with a Beta prior (`pc_prior`, default
+    Beta(1, 1)), by a random-walk Metropolis step on logit(p_c) that uses the closed-form
+    normalizing constant of the prior on partitions. This is the default recommended in the paper.
+  * `dp_sampler()`: Dirichlet-process mixtures with the same base distribution (Algorithm 8 of
+    Neal, 2000); concentration with a Gamma prior (Escobar and West, 1995) or fixed.
+  * `exnex_sampler()`: exchangeability-nonexchangeability (EXNEX) model.
+  * `mem_fit()`: two-stage multisource exchangeability model; with more than 10 other patients,
+    the 10 most exchangeable sources are kept, as in the iterated MEM (no random numbers).
+* New helpers: `nof1_fit()` fits any model from a data frame, with the paper's recommended settings
+  as defaults; `patient_effects()` gives the patient-specific effects of any fit;
+  `prior_n_clusters()` gives the prior distribution of the number of clusters (home-host or
+  Dirichlet-process prior); `calibrate_dp_kappa()` gives the concentration matched to the prior
+  mean number of clusters of the clustering model.
+* Every call that version 0.3.0 accepts gives exactly the same output (checked for the clustering
+  sampler with p_c = 0, 0.3, 0.9 and 1, both sets of moves, fixed base variances, the hierarchical
+  model and the no-pooling reference).
+* The vignette has new sections on estimating p_c and on the other local-borrowing models, and
+  reproduces the Raynaud results of these models in the paper.
+* A guide, *Borrowing Strength Across a Series of N-of-1 Trials*, explains the models, their
+  priors and sampler, how to read their output and how to choose among them, with worked analyses
+  of `nof1_example` and `raynaud`. It is an article on the new package website,
+  <https://abdullah-al-mamun-stat.github.io/BayesClustNof1/>, and a PDF in `guide/` of the GitHub
+  repository.
+* `raynaud`: the year of the Dryad data citation is 2019.
+* `citation("BayesClustNof1")` cites the paper as arXiv:2612.09767; the vignette links the
+  reproducibility archive of the paper (Zenodo); author name as in the paper (Md. Abdullah Al-Mamun).
+
 # BayesClustNof1 0.3.0
 
 * `clustering_sampler()` uses a new set of clustering moves (argument `sampler = "one-sweep"`,

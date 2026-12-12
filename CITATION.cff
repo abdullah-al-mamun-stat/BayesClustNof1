@@ -2,28 +2,29 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "BayesClustNof1: Bayesian Clustering and Hierarchical Models for Series of N-of-1 Trials"
-version: 0.3.0
-doi: 10.5281/zenodo.24647903
+version: 0.4.0
+doi: 10.5281/zenodo.24429339
 identifiers:
-  - type: doi
-    value: 10.5281/zenodo.24647903
-    description: "Version 0.3.0 (the version used for all results in the paper)"
   - type: doi
     value: 10.5281/zenodo.24429339
     description: "All versions (resolves to the latest version)"
-date-released: 2026-11-29
+  - type: doi
+    value: 10.5281/zenodo.24647903
+    description: "Version 0.3.0"
+date-released: 2026-12-10
 license: MIT
 repository-code: "https://github.com/abdullah-al-mamun-stat/BayesClustNof1"
-abstract: "R package (C++ via Rcpp) that fits the Bayesian home-host clustering model and the hierarchical model to series of N-of-1 trials, with spike-and-slab time, block and period effects and optional AR(1) errors. Version 0.3.0 produced all results in the accompanying paper; its clustering sampler (cluster move, split, return home and switch host) covers clust_prob from 0 (hierarchical model) to 1 (complete pooling)."
+abstract: "R package (C++ via Rcpp) that fits all models of Al-Mamun and Chapple (2026, arXiv:2612.09767) to series of N-of-1 trials: the Bayesian home-host clustering model with a fixed or estimated clustering probability, the hierarchical model, Dirichlet-process mixtures, the exchangeability-nonexchangeability (EXNEX) model and a two-stage multisource exchangeability model (MEM), with spike-and-slab time, block and period effects and optional AR(1) errors. With the same seeds it gives the same posterior draws as the code used for the paper; the simulation scripts, saved results and table scripts of the paper are archived at doi:10.5281/zenodo.24430845."
 keywords:
   - N-of-1 trials
   - Bayesian clustering
   - hierarchical model
   - product partition model
+  - Dirichlet process
   - R
 authors:
   - family-names: "Al-Mamun"
-    given-names: "M. Abdullah"
+    given-names: "Md. Abdullah"
     email: "abdullah.al.mamun.stat@gmail.com"
   - family-names: "Chapple"
     given-names: "Andrew G."

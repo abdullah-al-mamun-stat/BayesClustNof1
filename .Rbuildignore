@@ -6,3 +6,9 @@
 ^\.github$
 ^cran-comments\.md$
 ^CITATION\.cff$
+^\.gitignore$
+^guide$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$

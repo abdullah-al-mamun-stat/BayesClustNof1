@@ -11,8 +11,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // clustering_sampler_cpp_corrected
-List clustering_sampler_cpp_corrected(const int iter, SEXP ID, SEXP Y, SEXP A, SEXP t, SEXP B, SEXP P, const double clust_prob, const double p_zeta_alpha, const double p_zeta_gamma, const double p_zeta_delta, const double sigma_sq_alpha, const double sigma_sq_gamma, const double sigma_sq_delta, const double A_tau_mu, const double A_tau_beta, const double tau_sq_mu_fixed, const double tau_sq_beta_fixed, const double q_sd_mu, const double q_sd_beta, const bool ar1, const double rho_jump, const int sampler);
-RcppExport SEXP _BayesClustNof1_clustering_sampler_cpp_corrected(SEXP iterSEXP, SEXP IDSEXP, SEXP YSEXP, SEXP ASEXP, SEXP tSEXP, SEXP BSEXP, SEXP PSEXP, SEXP clust_probSEXP, SEXP p_zeta_alphaSEXP, SEXP p_zeta_gammaSEXP, SEXP p_zeta_deltaSEXP, SEXP sigma_sq_alphaSEXP, SEXP sigma_sq_gammaSEXP, SEXP sigma_sq_deltaSEXP, SEXP A_tau_muSEXP, SEXP A_tau_betaSEXP, SEXP tau_sq_mu_fixedSEXP, SEXP tau_sq_beta_fixedSEXP, SEXP q_sd_muSEXP, SEXP q_sd_betaSEXP, SEXP ar1SEXP, SEXP rho_jumpSEXP, SEXP samplerSEXP) {
+List clustering_sampler_cpp_corrected(const int iter, SEXP ID, SEXP Y, SEXP A, SEXP t, SEXP B, SEXP P, const double clust_prob, const double p_zeta_alpha, const double p_zeta_gamma, const double p_zeta_delta, const double sigma_sq_alpha, const double sigma_sq_gamma, const double sigma_sq_delta, const double A_tau_mu, const double A_tau_beta, const double tau_sq_mu_fixed, const double tau_sq_beta_fixed, const double q_sd_mu, const double q_sd_beta, const bool ar1, const double rho_jump, const int sampler, const bool estimate_pc, const double pc_a, const double pc_b, const double pc_step);
+RcppExport SEXP _BayesClustNof1_clustering_sampler_cpp_corrected(SEXP iterSEXP, SEXP IDSEXP, SEXP YSEXP, SEXP ASEXP, SEXP tSEXP, SEXP BSEXP, SEXP PSEXP, SEXP clust_probSEXP, SEXP p_zeta_alphaSEXP, SEXP p_zeta_gammaSEXP, SEXP p_zeta_deltaSEXP, SEXP sigma_sq_alphaSEXP, SEXP sigma_sq_gammaSEXP, SEXP sigma_sq_deltaSEXP, SEXP A_tau_muSEXP, SEXP A_tau_betaSEXP, SEXP tau_sq_mu_fixedSEXP, SEXP tau_sq_beta_fixedSEXP, SEXP q_sd_muSEXP, SEXP q_sd_betaSEXP, SEXP ar1SEXP, SEXP rho_jumpSEXP, SEXP samplerSEXP, SEXP estimate_pcSEXP, SEXP pc_aSEXP, SEXP pc_bSEXP, SEXP pc_stepSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -39,7 +39,75 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const bool >::type ar1(ar1SEXP);
     Rcpp::traits::input_parameter< const double >::type rho_jump(rho_jumpSEXP);
     Rcpp::traits::input_parameter< const int >::type sampler(samplerSEXP);
-    rcpp_result_gen = Rcpp::wrap(clustering_sampler_cpp_corrected(iter, ID, Y, A, t, B, P, clust_prob, p_zeta_alpha, p_zeta_gamma, p_zeta_delta, sigma_sq_alpha, sigma_sq_gamma, sigma_sq_delta, A_tau_mu, A_tau_beta, tau_sq_mu_fixed, tau_sq_beta_fixed, q_sd_mu, q_sd_beta, ar1, rho_jump, sampler));
+    Rcpp::traits::input_parameter< const bool >::type estimate_pc(estimate_pcSEXP);
+    Rcpp::traits::input_parameter< const double >::type pc_a(pc_aSEXP);
+    Rcpp::traits::input_parameter< const double >::type pc_b(pc_bSEXP);
+    Rcpp::traits::input_parameter< const double >::type pc_step(pc_stepSEXP);
+    rcpp_result_gen = Rcpp::wrap(clustering_sampler_cpp_corrected(iter, ID, Y, A, t, B, P, clust_prob, p_zeta_alpha, p_zeta_gamma, p_zeta_delta, sigma_sq_alpha, sigma_sq_gamma, sigma_sq_delta, A_tau_mu, A_tau_beta, tau_sq_mu_fixed, tau_sq_beta_fixed, q_sd_mu, q_sd_beta, ar1, rho_jump, sampler, estimate_pc, pc_a, pc_b, pc_step));
+    return rcpp_result_gen;
+END_RCPP
+}
+// dp_sampler_cpp
+List dp_sampler_cpp(const int iter, SEXP ID, SEXP Y, SEXP A, SEXP t, SEXP B, SEXP P, const double p_zeta_alpha, const double p_zeta_gamma, const double p_zeta_delta, const double sigma_sq_alpha, const double sigma_sq_gamma, const double sigma_sq_delta, const double A_tau_mu, const double A_tau_beta, const double kappa_mu_fixed, const double kappa_beta_fixed, const double a_kappa, const double b_kappa, const int n_aux, const bool ar1, const double rho_jump);
+RcppExport SEXP _BayesClustNof1_dp_sampler_cpp(SEXP iterSEXP, SEXP IDSEXP, SEXP YSEXP, SEXP ASEXP, SEXP tSEXP, SEXP BSEXP, SEXP PSEXP, SEXP p_zeta_alphaSEXP, SEXP p_zeta_gammaSEXP, SEXP p_zeta_deltaSEXP, SEXP sigma_sq_alphaSEXP, SEXP sigma_sq_gammaSEXP, SEXP sigma_sq_deltaSEXP, SEXP A_tau_muSEXP, SEXP A_tau_betaSEXP, SEXP kappa_mu_fixedSEXP, SEXP kappa_beta_fixedSEXP, SEXP a_kappaSEXP, SEXP b_kappaSEXP, SEXP n_auxSEXP, SEXP ar1SEXP, SEXP rho_jumpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const int >::type iter(iterSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type ID(IDSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type A(ASEXP);
+    Rcpp::traits::input_parameter< SEXP >::type t(tSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type B(BSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type P(PSEXP);
+    Rcpp::traits::input_parameter< const double >::type p_zeta_alpha(p_zeta_alphaSEXP);
+    Rcpp::traits::input_parameter< const double >::type p_zeta_gamma(p_zeta_gammaSEXP);
+    Rcpp::traits::input_parameter< const double >::type p_zeta_delta(p_zeta_deltaSEXP);
+    Rcpp::traits::input_parameter< const double >::type sigma_sq_alpha(sigma_sq_alphaSEXP);
+    Rcpp::traits::input_parameter< const double >::type sigma_sq_gamma(sigma_sq_gammaSEXP);
+    Rcpp::traits::input_parameter< const double >::type sigma_sq_delta(sigma_sq_deltaSEXP);
+    Rcpp::traits::input_parameter< const double >::type A_tau_mu(A_tau_muSEXP);
+    Rcpp::traits::input_parameter< const double >::type A_tau_beta(A_tau_betaSEXP);
+    Rcpp::traits::input_parameter< const double >::type kappa_mu_fixed(kappa_mu_fixedSEXP);
+    Rcpp::traits::input_parameter< const double >::type kappa_beta_fixed(kappa_beta_fixedSEXP);
+    Rcpp::traits::input_parameter< const double >::type a_kappa(a_kappaSEXP);
+    Rcpp::traits::input_parameter< const double >::type b_kappa(b_kappaSEXP);
+    Rcpp::traits::input_parameter< const int >::type n_aux(n_auxSEXP);
+    Rcpp::traits::input_parameter< const bool >::type ar1(ar1SEXP);
+    Rcpp::traits::input_parameter< const double >::type rho_jump(rho_jumpSEXP);
+    rcpp_result_gen = Rcpp::wrap(dp_sampler_cpp(iter, ID, Y, A, t, B, P, p_zeta_alpha, p_zeta_gamma, p_zeta_delta, sigma_sq_alpha, sigma_sq_gamma, sigma_sq_delta, A_tau_mu, A_tau_beta, kappa_mu_fixed, kappa_beta_fixed, a_kappa, b_kappa, n_aux, ar1, rho_jump));
+    return rcpp_result_gen;
+END_RCPP
+}
+// exnex_sampler_cpp
+List exnex_sampler_cpp(const int iter, SEXP ID, SEXP Y, SEXP A, SEXP t, SEXP B, SEXP P, const double p_zeta_alpha, const double p_zeta_gamma, const double p_zeta_delta, const double sigma_sq_alpha, const double sigma_sq_gamma, const double sigma_sq_delta, const double A_tau_mu, const double A_tau_beta, const double pi_ex, const double nex_sd_mu, const double nex_mean_beta, const double nex_sd_beta, const double m_prior_sd, const bool ar1, const double rho_jump);
+RcppExport SEXP _BayesClustNof1_exnex_sampler_cpp(SEXP iterSEXP, SEXP IDSEXP, SEXP YSEXP, SEXP ASEXP, SEXP tSEXP, SEXP BSEXP, SEXP PSEXP, SEXP p_zeta_alphaSEXP, SEXP p_zeta_gammaSEXP, SEXP p_zeta_deltaSEXP, SEXP sigma_sq_alphaSEXP, SEXP sigma_sq_gammaSEXP, SEXP sigma_sq_deltaSEXP, SEXP A_tau_muSEXP, SEXP A_tau_betaSEXP, SEXP pi_exSEXP, SEXP nex_sd_muSEXP, SEXP nex_mean_betaSEXP, SEXP nex_sd_betaSEXP, SEXP m_prior_sdSEXP, SEXP ar1SEXP, SEXP rho_jumpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const int >::type iter(iterSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type ID(IDSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type A(ASEXP);
+    Rcpp::traits::input_parameter< SEXP >::type t(tSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type B(BSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type P(PSEXP);
+    Rcpp::traits::input_parameter< const double >::type p_zeta_alpha(p_zeta_alphaSEXP);
+    Rcpp::traits::input_parameter< const double >::type p_zeta_gamma(p_zeta_gammaSEXP);
+    Rcpp::traits::input_parameter< const double >::type p_zeta_delta(p_zeta_deltaSEXP);
+    Rcpp::traits::input_parameter< const double >::type sigma_sq_alpha(sigma_sq_alphaSEXP);
+    Rcpp::traits::input_parameter< const double >::type sigma_sq_gamma(sigma_sq_gammaSEXP);
+    Rcpp::traits::input_parameter< const double >::type sigma_sq_delta(sigma_sq_deltaSEXP);
+    Rcpp::traits::input_parameter< const double >::type A_tau_mu(A_tau_muSEXP);
+    Rcpp::traits::input_parameter< const double >::type A_tau_beta(A_tau_betaSEXP);
+    Rcpp::traits::input_parameter< const double >::type pi_ex(pi_exSEXP);
+    Rcpp::traits::input_parameter< const double >::type nex_sd_mu(nex_sd_muSEXP);
+    Rcpp::traits::input_parameter< const double >::type nex_mean_beta(nex_mean_betaSEXP);
+    Rcpp::traits::input_parameter< const double >::type nex_sd_beta(nex_sd_betaSEXP);
+    Rcpp::traits::input_parameter< const double >::type m_prior_sd(m_prior_sdSEXP);
+    Rcpp::traits::input_parameter< const bool >::type ar1(ar1SEXP);
+    Rcpp::traits::input_parameter< const double >::type rho_jump(rho_jumpSEXP);
+    rcpp_result_gen = Rcpp::wrap(exnex_sampler_cpp(iter, ID, Y, A, t, B, P, p_zeta_alpha, p_zeta_gamma, p_zeta_delta, sigma_sq_alpha, sigma_sq_gamma, sigma_sq_delta, A_tau_mu, A_tau_beta, pi_ex, nex_sd_mu, nex_mean_beta, nex_sd_beta, m_prior_sd, ar1, rho_jump));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -74,7 +142,9 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_BayesClustNof1_clustering_sampler_cpp_corrected", (DL_FUNC) &_BayesClustNof1_clustering_sampler_cpp_corrected, 23},
+    {"_BayesClustNof1_clustering_sampler_cpp_corrected", (DL_FUNC) &_BayesClustNof1_clustering_sampler_cpp_corrected, 27},
+    {"_BayesClustNof1_dp_sampler_cpp", (DL_FUNC) &_BayesClustNof1_dp_sampler_cpp, 22},
+    {"_BayesClustNof1_exnex_sampler_cpp", (DL_FUNC) &_BayesClustNof1_exnex_sampler_cpp, 22},
     {"_BayesClustNof1_hierarchical_sampler_cpp_corrected", (DL_FUNC) &_BayesClustNof1_hierarchical_sampler_cpp_corrected, 19},
     {NULL, NULL, 0}
 };
