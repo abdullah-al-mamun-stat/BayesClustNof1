@@ -7,7 +7,7 @@ import re, subprocess, sys
 src, dst = sys.argv[1], sys.argv[2]
 t = open(src, encoding="utf-8").read()
 body = t[t.index("\\begin{document}") + len("\\begin{document}"):t.index("\\end{document}")]
-# bold math symbols for MathJax (\\bm is not available there)
+# bold math symbols: \\boldsymbol works in KaTeX (the website's renderer) and MathJax; \\bm only in KaTeX
 body = re.sub(r"\\bm\{", r"\\boldsymbol{", body)
 body = re.sub(r"\\bm\\", r"\\boldsymbol\\", body)
 preamble_macros = r"""\newcommand{\pkg}[1]{\texttt{#1}}
@@ -127,7 +127,9 @@ body = re.sub(r"\\begin\{center\}\s*\{\\color\{ink\}.*?\\end\{center\}", "", bod
 for cmd in ("\\tableofcontents", "\\newpage", "\\medskip", "\\vspace{2pt}"):
     body = body.replace(cmd, "")
 body = re.sub(r"\\addcontentsline\{toc\}\{section\}\{[^}]*\}", "", body)
-body = body.replace("\\texorpdfstring{$p_c$}{p\\_c}", "$p_c$")
+# headings carry no math on the website: the sidebar outline copies the heading text
+# before the math is rendered, so "$p_c$" would appear there as raw TeX
+body = body.replace("\\texorpdfstring{$p_c$}{p\\_c}", "the clustering probability")
 body = body.replace("\\hfill$\\square$", "$\\square$")
 
 # appendix table: keep as a token
@@ -185,8 +187,26 @@ A PDF version of this guide is in the package's GitHub repository:
 
 """
 md = header + md.strip() + "\n"
+# anchors without colons (sec:intro -> sec-intro): a colon in a heading id is an invalid
+# CSS selector for Bootstrap's scrollspy, and the error stops pkgdown's page script
+# (no site search, no copy buttons on the page)
+md = re.sub(r"([{(]#)(sec|fig|tab):", r"\1\2-", md)
+# row breaks without extra space (\\[2pt] -> \\): pkgdown's KaTeX set-up first runs KaTeX
+# auto-render over the page, which reads the "\[" in "\\[2pt]" as a display-math delimiter
+# and splits the equation
+md = re.sub(r"\\\\\[[0-9.]+(?:pt|em|ex|mm)\]", r"\\\\", md)
+display = re.findall(r"\$\$(.*?)\$\$", md, flags=re.S)
+inline = re.findall(r"(?<![\\$])\$(?![\s$])([^$]+?)(?<![\s\\])\$(?!\d)", re.sub(r"\$\$.*?\$\$", "", md, flags=re.S))
+bad_math = [m for m in display + inline if any(d in m for d in ("\\[", "\\(", "\\begin{equation", "\\begin{align}",
+                                                                   "\\begin{alignat", "\\begin{gather}", "\\begin{CD}"))]
+if bad_math:
+    sys.exit(f"math containing KaTeX auto-render delimiters: {bad_math}")
 leftover = re.findall(r"(TOKEN\d*|\\cite|\\ref\{|\\eqref|\\label|\\bm|\\pkg|reference-type)", md)
 if leftover:
     [print(m.group(0)) for m in re.finditer(r".{0,100}(reference-type|TOKEN).{0,40}", md)]; sys.exit(f"unconverted pieces: {sorted(set(leftover))}")
+bad_ids = re.findall(r"[{(]#[^\s)}]*:", md)
+math_headings = re.findall(r"(?m)^#+ .*\$.*$", md)
+if bad_ids or math_headings:
+    sys.exit(f"anchors with a colon: {bad_ids}; headings with math: {math_headings}")
 open(dst, "w", encoding="utf-8").write(md)
 print("sections", secnum, "equations", eqn, "figures", fign, "tables", tabn, "code blocks", len(codes), "references", len(items))

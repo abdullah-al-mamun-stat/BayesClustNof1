@@ -16,26 +16,26 @@ A PDF version of this guide is in the package's GitHub repository:
 >
 > -   `BayesClustNof1` fits these models and the main alternatives (Dirichlet-process mixtures, EXNEX and a multisource exchangeability model) through one function, `nof1_fit()`, with the recommendations of the paper as defaults: AR(1) errors within treatment periods, 20,000 iterations and $p_c$ estimated. Report each patient's effect with its interval, and read the base standard deviation and the similarity matrix before interpreting any partition.
 
-# 1 Many small trials, one question per patient {#sec:intro}
+# 1 Many small trials, one question per patient {#sec-intro}
 
 In an N-of-1 trial a single patient receives two treatments, an active one and a control, in repeated periods, usually arranged in blocks with the order randomized within each block, and the outcome is measured many times in each period. The trial answers a question about one person: does *this* patient do better on the active treatment? Guyatt et al. (1986) introduced the design to medicine, and Lillie et al. (2011) and Kravitz and Duan (2014) describe how such trials are planned and run.
 
 When several patients complete N-of-1 trials under a common protocol, the series can be analysed jointly to estimate both the average effect and each patient's own effect (Zucker et al., 1997; Zucker, Ruthazer and Schmid, 2010; Schmid and Yang, 2022). Joint analysis matters because each patient contributes only a few dozen observations, often autocorrelated within a period, so that a patient's effect estimated from that patient's data alone is imprecise. Treating every patient as the same removes the imprecision but answers a different question. Between these two extremes lies *borrowing*: each patient's estimate is pulled toward those of other patients, by an amount that depends on how much the patients appear to differ.
 
-This guide tells the story of borrowing for patient-specific treatment effects. It sets out the outcome model shared by all models (Section [2](#sec:outcome)); shows how the hierarchical model borrows and why its borrowing is global (Section [3](#sec:global)); presents the home--host clustering model, the prior it places on partitions and the estimation of its clustering probability (Sections [4](#sec:clust)--[5](#sec:pc)); explains how the models are fitted (Section [6](#sec:mcmc)); reads the output on a simulated example (Section [7](#sec:output)); describes the other forms of local borrowing in the package (Section [8](#sec:other)); analyses a published series of trials of sildenafil for Raynaud phenomenon (Section [9](#sec:raynaud)); and ends with advice on choosing a model and a recipe (Sections [10](#sec:choose)--[11](#sec:recipe)). The methods and their evaluation in simulations are in Al-Mamun and Chapple (2026). Every result for the two data sets below was computed with `BayesClustNof1` (version 0.4.0); the code of each fit is shown, and the scripts that compute every number and draw every figure are in the `guide` folder of the package's GitHub repository.
+This guide tells the story of borrowing for patient-specific treatment effects. It sets out the outcome model shared by all models (Section [2](#sec-outcome)); shows how the hierarchical model borrows and why its borrowing is global (Section [3](#sec-global)); presents the home--host clustering model, the prior it places on partitions and the estimation of its clustering probability (Sections [4](#sec-clust)--[5](#sec-pc)); explains how the models are fitted (Section [6](#sec-mcmc)); reads the output on a simulated example (Section [7](#sec-output)); describes the other forms of local borrowing in the package (Section [8](#sec-other)); analyses a published series of trials of sildenafil for Raynaud phenomenon (Section [9](#sec-raynaud)); and ends with advice on choosing a model and a recipe (Sections [10](#sec-choose)--[11](#sec-recipe)). The methods and their evaluation in simulations are in Al-Mamun and Chapple (2026). Every result for the two data sets below was computed with `BayesClustNof1` (version 0.4.0); the code of each fit is shown, and the scripts that compute every number and draw every figure are in the `guide` folder of the package's GitHub repository.
 
 Two data sets come with the package. `nof1_example` is a simulated series of 10 patients with 5 blocks, each block holding one treatment period and one control period in random order, and 6 daily outcomes per period (600 observations); patients 3 and 7 have a true treatment effect of 1.5 and the other eight have none, and the errors are autocorrelated with $\rho=0.4$. `raynaud` holds the 1,537 daily Raynaud Condition Scores of 38 patients from the trials of Roustit et al. (2018), restricted to the placebo and sildenafil 40 mg weeks.
 
-# 2 The outcome model {#sec:outcome}
+# 2 The outcome model {#sec-outcome}
 
 Let $y_{ik}$ be the $k$th outcome of patient $i=1,\dots,N$. Every model in the package uses
 
 $$y_{ik} = \mu_i + \beta_i A_{ik} + \alpha\, t_{ik} + \mathbf{B}_{ik}^{\top}\boldsymbol\gamma + \delta P_{ik} + \varepsilon_{ik},
 \tag{1}$$
 
-where $A_{ik}\in\{0,1\}$ indicates the active treatment, $t_{ik}$ is the day within the treatment period, $\mathbf{B}_{ik}$ holds indicators of blocks $2,\dots,B$, and $P_{ik}$ indicates the second period of a block. The patient-specific treatment effects $\beta_i$ are the parameters of interest; $\mu_i$ is patient $i$'s mean under control (in the first block and period, at $t_{ik}=0$). The time trend $\alpha$, the block effects $\boldsymbol\gamma$ and the period effect $\delta$ describe the design and are shared by all patients. Table [1](#tab:columns) shows how the terms map to the columns of a data set.
+where $A_{ik}\in\{0,1\}$ indicates the active treatment, $t_{ik}$ is the day within the treatment period, $\mathbf{B}_{ik}$ holds indicators of blocks $2,\dots,B$, and $P_{ik}$ indicates the second period of a block. The patient-specific treatment effects $\beta_i$ are the parameters of interest; $\mu_i$ is patient $i$'s mean under control (in the first block and period, at $t_{ik}=0$). The time trend $\alpha$, the block effects $\boldsymbol\gamma$ and the period effect $\delta$ describe the design and are shared by all patients. Table [1](#tab-columns) shows how the terms map to the columns of a data set.
 
-[]{#tab:columns}
+[]{#tab-columns}
 
 **Table 1:** The columns that `nof1_fit()` expects (other names can be mapped with its `columns` argument). The rows must be sorted by patient and time.
 
@@ -60,7 +60,7 @@ Modelling the autocorrelation is the default (`ar1 = TRUE`). Positive autocorrel
 
 The models of the package differ only in the prior they place on the patient means $\mu_i$ and the treatment effects $\beta_i$. The rest of this guide is about that prior. It is described for $\boldsymbol\beta$; the same prior, with its own parameters, is placed on $\boldsymbol\mu$.
 
-# 3 Global borrowing: the hierarchical model {#sec:global}
+# 3 Global borrowing: the hierarchical model {#sec-global}
 
 ## 3.1 Three ways to estimate a patient's effect
 
@@ -90,13 +90,13 @@ Model (3) borrows *globally*: every patient is pulled toward the same mean, and
 
 Fixing $\sigma^2_\mu=\sigma^2_\beta=25$ in model (3) makes the weight $w_i$ in (2) about $0.99$ for every patient of `nof1_example`, so each $\beta_i$ is estimated almost entirely from that patient's data. The package fits this *no-pooling reference* with `model = "no_pooling"`. It is useful for showing how much the other models borrow, but it is not a fair competitor: a hierarchical comparator should always estimate the between-patient variance (Al-Mamun and Chapple, 2026).
 
-# 4 Local borrowing: the home--host clustering model {#sec:clust}
+# 4 Local borrowing: the home--host clustering model {#sec-clust}
 
 ## 4.1 Homes and guests
 
-The clustering model lets patients with similar effects share one value. Each patient has an indicator $\zeta_i\in\{1,\dots,N\}$. If $\zeta_i=i$, patient $i$ is a *home* and has its own value, $\beta_i=b_i$. If $\zeta_i=j\neq i$, patient $i$ is a *guest* of home $j$ and copies its value, $\beta_i=b_j$. Only homes can host, so a guest's host is always a home ($\zeta_{\zeta_i}=\zeta_i$). A home and its guests form a cluster, and the number of homes, $K$, is the number of clusters (Figure [1](#fig:homehost)a).
+The clustering model lets patients with similar effects share one value. Each patient has an indicator $\zeta_i\in\{1,\dots,N\}$. If $\zeta_i=i$, patient $i$ is a *home* and has its own value, $\beta_i=b_i$. If $\zeta_i=j\neq i$, patient $i$ is a *guest* of home $j$ and copies its value, $\beta_i=b_j$. Only homes can host, so a guest's host is always a home ($\zeta_{\zeta_i}=\zeta_i$). A home and its guests form a cluster, and the number of homes, $K$, is the number of clusters (Figure [1](#fig-homehost)a).
 
-![Figure 1: The home--host clustering model. (a) A configuration of $N=8$ patients: homes (filled) have their own values $b_h$, drawn from the base distribution $\mathcal{N}(m,\tau^2)$; guests (open) copy the value of their home. With $K=4$ homes and $N-K=4$ guests, the configuration has prior weight $r^{4}$. (b) The four moves that the sampler proposes for one patient, each shown as the state before and after. A cluster move of a home without guests is undone by a return home, a cluster move of a home with guests by a split, and a switch by a switch.](figures/fig1_homehost.svg){#fig:homehost width="100%"}
+![Figure 1: The home--host clustering model. (a) A configuration of $N=8$ patients: homes (filled) have their own values $b_h$, drawn from the base distribution $\mathcal{N}(m,\tau^2)$; guests (open) copy the value of their home. With $K=4$ homes and $N-K=4$ guests, the configuration has prior weight $r^{4}$. (b) The four moves that the sampler proposes for one patient, each shown as the state before and after. A cluster move of a home without guests is undone by a return home, a cluster move of a home with guests by a split, and a switch by a switch.](figures/fig1_homehost.svg){#fig-homehost width="100%"}
 
 ## 4.2 The prior
 
@@ -132,17 +132,17 @@ p(K)\propto \binom{N}{K}K^{\,N-K} r^{\,N-K}.$$
 
 Two consequences matter in practice.
 
-*The prior favours many clusters.* For $N=10$ patients, the prior mean of $K$ is 6.9, 5.3, 4.5 and 3.0 for $p_c=0.1$, 0.3, 0.5 and 0.9, and the prior probability of a single cluster is at most 0.002 (Figure [2](#fig:prior)a). For $p_c=0.3$, the prior mean is 9.2 with $N=20$ and 15.4 with $N=38$. `prior_n_clusters()` computes these distributions. A large $K$ does not mean little borrowing, however: when $\tau$ is small, the home values are pulled together as well.
+*The prior favours many clusters.* For $N=10$ patients, the prior mean of $K$ is 6.9, 5.3, 4.5 and 3.0 for $p_c=0.1$, 0.3, 0.5 and 0.9, and the prior probability of a single cluster is at most 0.002 (Figure [2](#fig-prior)a). For $p_c=0.3$, the prior mean is 9.2 with $N=20$ and 15.4 with $N=38$. `prior_n_clusters()` computes these distributions. A large $K$ does not mean little borrowing, however: when $\tau$ is small, the home values are pulled together as well.
 
 *The prior favours clusters of similar size.* For a given $K$, the factor $\prod_k n_k$ is largest when the sizes are equal. With $N=10$ and $K=3$, a partition with sizes $(4,3,3)$ has $36/8=4.5$ times the prior weight of one with sizes $(8,1,1)$.
 
-Because $r^{N-K}=\prod_k r^{\,n_k-1}$, the prior is a product partition model (Hartigan, 1990; Quintana and Iglesias, 2003) with cohesion $c(n)=n\,r^{\,n-1}$ for a cluster of size $n$. The partition prior of a Dirichlet-process (DP) mixture belongs to the same family, with cohesion $\kappa\,(n-1)!$, which grows much faster with $n$: the DP favours one large cluster and many small ones. In the comparison above, the DP gives the partition with sizes $(8,1,1)$ $7!/(3!\,2!\,2!)=210$ times the weight of the one with sizes $(4,3,3)$. Figure [2](#fig:prior)b shows the consequence. With the concentration $\kappa=3.93$, the DP has the same prior mean number of clusters as the home--host prior with $p_c=0.3$ (5.3 for $N=10$), but its largest cluster has six or more patients with prior probability 0.15, against 0.007 under the home--host prior, and it expects 3.0 single-patient clusters, against 2.2. The indicators also resemble the customer links of the distance-dependent Chinese restaurant process (Blei and Frazier, 2011), except that only homes can host, so every cluster has exactly one home.
+Because $r^{N-K}=\prod_k r^{\,n_k-1}$, the prior is a product partition model (Hartigan, 1990; Quintana and Iglesias, 2003) with cohesion $c(n)=n\,r^{\,n-1}$ for a cluster of size $n$. The partition prior of a Dirichlet-process (DP) mixture belongs to the same family, with cohesion $\kappa\,(n-1)!$, which grows much faster with $n$: the DP favours one large cluster and many small ones. In the comparison above, the DP gives the partition with sizes $(8,1,1)$ $7!/(3!\,2!\,2!)=210$ times the weight of the one with sizes $(4,3,3)$. Figure [2](#fig-prior)b shows the consequence. With the concentration $\kappa=3.93$, the DP has the same prior mean number of clusters as the home--host prior with $p_c=0.3$ (5.3 for $N=10$), but its largest cluster has six or more patients with prior probability 0.15, against 0.007 under the home--host prior, and it expects 3.0 single-patient clusters, against 2.2. The indicators also resemble the customer links of the distance-dependent Chinese restaurant process (Blei and Frazier, 2011), except that only homes can host, so every cluster has exactly one home.
 
-![Figure 2: Prior distributions induced on partitions of $N=10$ patients. (a) Number of clusters $K$ under the home--host prior for four values of $p_c$; the prior means are 6.9, 5.3, 4.5 and 3.0. (b) Size of the largest cluster under the home--host prior with $p_c=0.3$ and under a Dirichlet-process prior with $\kappa=3.93$, chosen so that both have prior mean $K=5.3$; computed exactly from the 115,975 partitions of 10 patients.](figures/fig2_prior.svg){#fig:prior width="100%"}
+![Figure 2: Prior distributions induced on partitions of $N=10$ patients. (a) Number of clusters $K$ under the home--host prior for four values of $p_c$; the prior means are 6.9, 5.3, 4.5 and 3.0. (b) Size of the largest cluster under the home--host prior with $p_c=0.3$ and under a Dirichlet-process prior with $\kappa=3.93$, chosen so that both have prior mean $K=5.3$; computed exactly from the 115,975 partitions of 10 patients.](figures/fig2_prior.svg){#fig-prior width="100%"}
 
 The baselines $\boldsymbol\mu$ and the effects $\boldsymbol\beta$ are clustered separately, each with its own indicators, base distribution and clustering probability, so that patients can share a baseline without sharing an effect. The model is fitted by `nof1_fit(data, model = "clustering")`.
 
-# 5 Learning how much to cluster: estimating $p_c$ {#sec:pc}
+# 5 Learning how much to cluster: estimating the clustering probability {#sec-pc}
 
 Proposition 1 also gives the normalizing constant of the prior. Summing the weights over $K$,
 
@@ -157,9 +157,9 @@ $$p(p_c\mid\boldsymbol\zeta)\;\propto\; p_c^{\,a-1}(1-p_c)^{b-1}\,\frac{r^{\,N-K
 
 depends on the indicators only through $K$. The sampler updates $p_c$ after the clustering moves of each iteration by a random-walk Metropolis step on $\mathrm{logit}(p_c)$, at a cost of order $N$. The baselines and the effects have separate clustering probabilities, each with a $\mathrm{Beta}(1,1)$ prior by default (`pc_prior`), so the data decide how strongly each is clustered. This is the default of `nof1_fit(model = "clustering")`; a number, as in `clust_prob = 0.3`, fixes $p_c$ instead.
 
-How much the data say about $p_c$ depends on how clearly the patients fall into groups. In `nof1_example`, the posterior mean of $p_c$ for the effects is 0.58 (95% interval 0.07 to 0.98) and for the baselines 0.26 (0.04 to 0.62): the intervals are wide, as expected with ten patients, and the data favour more clustering of the effects than of the baselines. In the Raynaud data (Section [9](#sec:raynaud)), where the effects barely differ, the posterior of $p_c$ for the effects is essentially its prior.
+How much the data say about $p_c$ depends on how clearly the patients fall into groups. In `nof1_example`, the posterior mean of $p_c$ for the effects is 0.58 (95% interval 0.07 to 0.98) and for the baselines 0.26 (0.04 to 0.62): the intervals are wide, as expected with ten patients, and the data favour more clustering of the effects than of the baselines. In the Raynaud data (Section [9](#sec-raynaud)), where the effects barely differ, the posterior of $p_c$ for the effects is essentially its prior.
 
-# 6 Fitting the models: Markov chain Monte Carlo {#sec:mcmc}
+# 6 Fitting the models: Markov chain Monte Carlo {#sec-mcmc}
 
 ## 6.1 One iteration
 
@@ -167,7 +167,7 @@ Each iteration updates, in order, the nuisance effects, $\sigma^2$, the paramete
 
 ## 6.2 The clustering moves
 
-Each iteration makes $N$ clustering moves. Each move picks a patient $i$ uniformly at random and proposes one of the four changes in Figure [1](#fig:homehost)b.
+Each iteration makes $N$ clustering moves. Each move picks a patient $i$ uniformly at random and proposes one of the four changes in Figure [1](#fig-homehost)b.
 
 -   If $i$ is a home, with or without guests, it proposes with probability $1/2$ each a *cluster move* or a *split*. In a cluster move (possible if $K>1$), another home $j$ is chosen uniformly, all members of $i$'s cluster become guests of $j$, and $b_i$ is removed. In a split (possible if $i$ has $G\ge2$ guests), a subset $S$ of the guests with $|S|\ge2$ is chosen uniformly among the $2^G-G-1$ such subsets, a new home $h\in S$ is chosen uniformly, and a value $u$ is drawn from the proposal $q(\cdot\mid b_i)$; the patients in $S$ form a new cluster with $b_h=u$.
 
@@ -175,7 +175,7 @@ Each iteration makes $N$ clustering moves. Each move picks a patient $i$ uniform
 
 A move that is not possible leaves the state unchanged. Write $L_l(v)$ for patient $l$'s likelihood as a function of its value, $g$ for the $\mathcal{N}(m,\tau^2)$ density, $q(\cdot\mid b)$ for the $\mathcal{N}(b,1)$ proposal density of a new home value (its scale is set by `q_sd_beta` and `q_sd_mu`), $C_i$ for the cluster of a home $i$, with $n_i$ patients, and $K$ for the number of homes before the move. The acceptance probabilities are $\min(1,R)$, with
 
-$$R_{\text{cluster}} = r\prod_{l\in C_i}\frac{L_l(b_j)}{L_l(b_i)}\;\frac{(K-1)\,q(b_i\mid b_j)}{g(b_i)}\times\begin{cases}1, & n_i=1,\\[2pt] \{(2^G-G-1)\,n_i\}^{-1}, & n_i\ge2,\end{cases} \tag{7}$$
+$$R_{\text{cluster}} = r\prod_{l\in C_i}\frac{L_l(b_j)}{L_l(b_i)}\;\frac{(K-1)\,q(b_i\mid b_j)}{g(b_i)}\times\begin{cases}1, & n_i=1,\\ \{(2^G-G-1)\,n_i\}^{-1}, & n_i\ge2,\end{cases} \tag{7}$$
 
 $$R_{\text{split}} = \frac1r\prod_{l\in S}\frac{L_l(u)}{L_l(b_i)}\;\frac{(2^G-G-1)\,|S|\,g(u)}{K\,q(u\mid b_i)}, \tag{8}$$
 
@@ -190,9 +190,9 @@ The split is essential: it is the reverse of a cluster move of a home with guest
 
 ## 6.3 How long to run
 
-The defaults, 20,000 iterations with the first half discarded as burn-in, follow the paper. Convergence is best checked by running several chains from different seeds and comparing them. For the clustering model with estimated $p_c$ on `nof1_example`, four chains (seeds 1 to 4) gave posterior means of $\beta_3$ between 1.50 and 1.51 and of $p_c$ between 0.58 and 0.60, and the potential scale reduction factor was 1.00 for every $\beta_i$ and 1.001 for $p_c$ (code in Section [11](#sec:recipe)). In each iteration, about 1.6 of the 10 proposed moves of the effects were accepted. One fit took about 1.3 seconds on one processor core for these 600 observations, and about 3 seconds for the 1,537 observations of the Raynaud data.
+The defaults, 20,000 iterations with the first half discarded as burn-in, follow the paper. Convergence is best checked by running several chains from different seeds and comparing them. For the clustering model with estimated $p_c$ on `nof1_example`, four chains (seeds 1 to 4) gave posterior means of $\beta_3$ between 1.50 and 1.51 and of $p_c$ between 0.58 and 0.60, and the potential scale reduction factor was 1.00 for every $\beta_i$ and 1.001 for $p_c$ (code in Section [11](#sec-recipe)). In each iteration, about 1.6 of the 10 proposed moves of the effects were accepted. One fit took about 1.3 seconds on one processor core for these 600 observations, and about 3 seconds for the 1,537 observations of the Raynaud data.
 
-# 7 Reading the output: a worked example {#sec:output}
+# 7 Reading the output: a worked example {#sec-output}
 
 The following code fits the no-pooling reference, the hierarchical model and the clustering model with estimated $p_c$ to `nof1_example`, each with the default settings.
 
@@ -208,13 +208,13 @@ patient_effects(fit_c)    # mean, 95% interval, P(beta > 0), P(beta < 0)
 
 ## 7.1 Patient-specific effects
 
-`patient_effects()` returns, for any fit, each patient's posterior mean, an equal-tailed credible interval (95% by default) and the posterior probabilities of a positive and of a negative effect. Figure [3](#fig:example)a compares the three models. The clustering model estimates the responders' effects at 1.50 (95% interval 0.89 to 2.04) and 1.50 (0.85 to 2.07), against 1.31 and 1.27 in the hierarchical model and 1.73 and 1.72 without pooling, and its intervals are the narrowest: their mean width is 1.03, against 1.42 and 1.57. Every interval of every model contains the true effect, and all three models give patients 3 and 7, and only them, a posterior probability above 0.95 of a positive effect. A patient is called a responder when this probability, or that of benefit in the direction that matters for the outcome, exceeds 0.95 (Al-Mamun and Chapple, 2026).
+`patient_effects()` returns, for any fit, each patient's posterior mean, an equal-tailed credible interval (95% by default) and the posterior probabilities of a positive and of a negative effect. Figure [3](#fig-example)a compares the three models. The clustering model estimates the responders' effects at 1.50 (95% interval 0.89 to 2.04) and 1.50 (0.85 to 2.07), against 1.31 and 1.27 in the hierarchical model and 1.73 and 1.72 without pooling, and its intervals are the narrowest: their mean width is 1.03, against 1.42 and 1.57. Every interval of every model contains the true effect, and all three models give patients 3 and 7, and only them, a posterior probability above 0.95 of a positive effect. A patient is called a responder when this probability, or that of benefit in the direction that matters for the outcome, exceeds 0.95 (Al-Mamun and Chapple, 2026).
 
-![Figure 3: The simulated example (`nof1_example`; 10 patients, true effect 1.5 for patients 3 and 7 and 0 for the others). (a) Posterior means and 95% credible intervals of the treatment effects under the no-pooling reference, the hierarchical model and the clustering model with estimated $p_c$; vertical ticks mark the true effects. (b) Posterior similarity matrix of the clustering model: the posterior probability that two patients share a treatment effect, with patients ordered by their true effect. All fits: AR(1) errors, 20,000 iterations (first half discarded), seed 1.](figures/fig3_example.svg){#fig:example width="100%"}
+![Figure 3: The simulated example (`nof1_example`; 10 patients, true effect 1.5 for patients 3 and 7 and 0 for the others). (a) Posterior means and 95% credible intervals of the treatment effects under the no-pooling reference, the hierarchical model and the clustering model with estimated $p_c$; vertical ticks mark the true effects. (b) Posterior similarity matrix of the clustering model: the posterior probability that two patients share a treatment effect, with patients ordered by their true effect. All fits: AR(1) errors, 20,000 iterations (first half discarded), seed 1.](figures/fig3_example.svg){#fig-example width="100%"}
 
 ## 7.2 Clusters
 
-`fit$coclustering_beta` is the posterior similarity matrix: entry $(i,j)$ is the posterior probability that patients $i$ and $j$ share a treatment effect (Figure [3](#fig:example)b). Patients 3 and 7 share a cluster with probability 0.85, and neither shares one with any other patient with probability above 0.06. The eight patients without an effect share clusters with probabilities of only 0.26 to 0.42, because the prior favours several clusters of similar size (Section [4](#sec:clust)), so that in a typical draw they are spread over two or three clusters. Their home values are pulled together by $\tau$, however, so their effects are pooled all the same: their posterior means lie between $-0.03$ and 0.27.
+`fit$coclustering_beta` is the posterior similarity matrix: entry $(i,j)$ is the posterior probability that patients $i$ and $j$ share a treatment effect (Figure [3](#fig-example)b). Patients 3 and 7 share a cluster with probability 0.85, and neither shares one with any other patient with probability above 0.06. The eight patients without an effect share clusters with probabilities of only 0.26 to 0.42, because the prior favours several clusters of similar size (Section [4](#sec-clust)), so that in a typical draw they are spread over two or three clusters. Their home values are pulled together by $\tau$, however, so their effects are pooled all the same: their posterior means lie between $-0.03$ and 0.27.
 
 `fit$n_clusters_summary` gives the posterior mean and median number of clusters; here the posterior mean of $K$ for the effects is 4.2, with $K=3$ and $K=4$ the most probable values (0.30 and 0.29). A single partition that summarizes the posterior is given by `estimate_partition()`, which returns the sampled partition with the smallest posterior expected variation of information (Meilă, 2007; Wade and Ghahramani, 2018):
 
@@ -237,11 +237,11 @@ A fit holds more than the effects:
 
 -   `fit$posterior_samples`: the draws after burn-in, and `fit$raw`: every draw.
 
-# 8 Other forms of local borrowing {#sec:other}
+# 8 Other forms of local borrowing {#sec-other}
 
-Local-borrowing priors fall into three families. *Clustering priors* partition all patients at once and give the members of a cluster a common value; the home--host prior and the partition prior of a DP mixture are both product partition models and differ only in the cohesion. *Mixture priors* let each patient either be exchangeable with one common group or stand alone (EXNEX). *Exchangeability model averaging* (MEM) averages, for one primary patient at a time, over which other patients are exchangeable with it, so that no single partition of all patients is implied. The package fits one established method from each family, and Table [2](#tab:models) summarizes them.
+Local-borrowing priors fall into three families. *Clustering priors* partition all patients at once and give the members of a cluster a common value; the home--host prior and the partition prior of a DP mixture are both product partition models and differ only in the cohesion. *Mixture priors* let each patient either be exchangeable with one common group or stand alone (EXNEX). *Exchangeability model averaging* (MEM) averages, for one primary patient at a time, over which other patients are exchangeable with it, so that no single partition of all patients is implied. The package fits one established method from each family, and Table [2](#tab-models) summarizes them.
 
-[]{#tab:models}
+[]{#tab-models}
 
 **Table 2:** The models of `BayesClustNof1`. All Bayesian models share the outcome model (1) and its priors; the table describes the prior on the effects $\boldsymbol\beta$, and the same prior is placed on the baselines $\boldsymbol\mu$.
 
@@ -257,7 +257,7 @@ Local-borrowing priors fall into three families. *Clustering priors* partition a
 
 ## 8.1 Dirichlet-process mixtures
 
-In a DP mixture, $\beta_i\mid G\overset{\text{iid}}{\sim}G$ with $G\sim\mathrm{DP}\{\kappa,\mathcal{N}(m,\tau^2)\}$ and the priors on $m$ and $\tau$ of model (4) (Ferguson, 1973; Ohlssen, Sharples and Spiegelhalter, 2007). Like the clustering model, a DP mixture with this base distribution contains the hierarchical model ($\kappa\to\infty$) and complete pooling ($\kappa\to0$), but its partition prior has the cohesion $\kappa\,(n-1)!$ (Section [4](#sec:clust)). The package offers two versions: $\kappa$ fixed so that the prior mean number of clusters equals that of the clustering model with $p_c=0.3$ (DP-cal; $\kappa=3.93$, 6.05 and 9.12 for $N=10$, 20 and 38, from `calibrate_dp_kappa()`), and $\kappa\sim\mathrm{Gamma}(1,1)$, learned from the data (DP-$\Gamma$). Both are sampled with Algorithm 8 of Neal (2000) with three auxiliary values, and $\kappa$ in DP-$\Gamma$ with the update of Escobar and West (1995).
+In a DP mixture, $\beta_i\mid G\overset{\text{iid}}{\sim}G$ with $G\sim\mathrm{DP}\{\kappa,\mathcal{N}(m,\tau^2)\}$ and the priors on $m$ and $\tau$ of model (4) (Ferguson, 1973; Ohlssen, Sharples and Spiegelhalter, 2007). Like the clustering model, a DP mixture with this base distribution contains the hierarchical model ($\kappa\to\infty$) and complete pooling ($\kappa\to0$), but its partition prior has the cohesion $\kappa\,(n-1)!$ (Section [4](#sec-clust)). The package offers two versions: $\kappa$ fixed so that the prior mean number of clusters equals that of the clustering model with $p_c=0.3$ (DP-cal; $\kappa=3.93$, 6.05 and 9.12 for $N=10$, 20 and 38, from `calibrate_dp_kappa()`), and $\kappa\sim\mathrm{Gamma}(1,1)$, learned from the data (DP-$\Gamma$). Both are sampled with Algorithm 8 of Neal (2000) with three auxiliary values, and $\kappa$ in DP-$\Gamma$ with the update of Escobar and West (1995).
 
 ## 8.2 EXNEX
 
@@ -265,7 +265,7 @@ In the exchangeability--nonexchangeability model (Neuenschwander et al., 2016), 
 
 ## 8.3 The multisource exchangeability model
 
-MEMs (Kaizer, Koopmeiners and Hobbs, 2018) work from summary estimates, so the package uses them in two stages. First, model (1), with all its effects treated as fixed, is fitted by generalized least squares with AR(1) errors, with $\rho$ estimated by maximum profile likelihood; this gives each patient's separate estimate $\hat\beta_i$ and standard error $s_i$ (`fit$first_stage`). Second, each patient in turn is the primary source and the others are supplementary sources: a Gaussian MEM with known variances $s_i^2$, flat priors on the source means and prior probability $1/2$ that each source is exchangeable with the primary one averages in closed form over the $2^{N-1}$ sets of exchangeable sources. With more than 11 patients, the package follows the iterated MEM of Brown et al. (2021) and keeps the 10 sources with the largest marginal posterior probability of exchangeability (`fit$sources`). Choosing the sources by their similarity to the primary estimate and then treating them as exchangeable uses the data twice, which Section [9](#sec:raynaud) shows can produce apparent responders.
+MEMs (Kaizer, Koopmeiners and Hobbs, 2018) work from summary estimates, so the package uses them in two stages. First, model (1), with all its effects treated as fixed, is fitted by generalized least squares with AR(1) errors, with $\rho$ estimated by maximum profile likelihood; this gives each patient's separate estimate $\hat\beta_i$ and standard error $s_i$ (`fit$first_stage`). Second, each patient in turn is the primary source and the others are supplementary sources: a Gaussian MEM with known variances $s_i^2$, flat priors on the source means and prior probability $1/2$ that each source is exchangeable with the primary one averages in closed form over the $2^{N-1}$ sets of exchangeable sources. With more than 11 patients, the package follows the iterated MEM of Brown et al. (2021) and keeps the 10 sources with the largest marginal posterior probability of exchangeability (`fit$sources`). Choosing the sources by their similarity to the primary estimate and then treating them as exchangeable uses the data twice, which Section [9](#sec-raynaud) shows can produce apparent responders.
 
 ## 8.4 What the simulations showed
 
@@ -273,9 +273,9 @@ Al-Mamun and Chapple (2026) compared these models on the same 80,000 simulated s
 
 ## 8.5 All models on the example
 
-Table [3](#tab:example) fits every model to `nof1_example`. Every local-borrowing model is more accurate here than the hierarchical model, and all of them call patients 3 and 7, and only them, responders. One simulated series cannot rank the models, however: MEM does well here because the two groups are far apart and each patient's ten most similar sources are the right ones, which Section [9](#sec:raynaud) shows is not always so.
+Table [3](#tab-example) fits every model to `nof1_example`. Every local-borrowing model is more accurate here than the hierarchical model, and all of them call patients 3 and 7, and only them, responders. One simulated series cannot rank the models, however: MEM does well here because the two groups are far apart and each patient's ten most similar sources are the right ones, which Section [9](#sec-raynaud) shows is not always so.
 
-[]{#tab:example}
+[]{#tab-example}
 
 **Table 3:** All models fitted to `nof1_example` with `nof1_fit(d, model = ..., seed = 1)` (AR(1) errors, 20,000 iterations). RMSE: root mean squared error of the posterior means against the true effects. Width: mean width of the 95% intervals. $K_\beta$: posterior mean number of clusters of the effects.
 
@@ -290,7 +290,7 @@ Table [3](#tab:example) fits every model to `nof1_example`. Every local-borrowi
 | EXNEX | 0.094 | 1.15 | 10 of 10 | -- | 3, 7 |
 | MEM | 0.056 | 1.01 | 10 of 10 | -- | 3, 7 |
 
-# 9 A real series: sildenafil for Raynaud phenomenon {#sec:raynaud}
+# 9 A real series: sildenafil for Raynaud phenomenon {#sec-raynaud}
 
 Roustit et al. (2018) conducted N-of-1 trials of on-demand sildenafil in patients with Raynaud phenomenon and made the data public (Roustit et al., 2019). Each patient completed two to five blocks of three one-week periods (placebo, sildenafil 40 mg and 80 mg) in random order, and the Raynaud Condition Score (RCS; 0 to 10, lower values meaning fewer symptoms) was recorded daily. The data set `raynaud` compares placebo with 40 mg in 38 patients and 1,537 daily observations, with $t$ the day of the week and $P$ the position of the week among the two retained weeks of its block. A negative $\beta_i$ favours sildenafil.
 
@@ -306,9 +306,9 @@ quantile(fit_c$posterior_samples$tau_beta, c(.025, .5, .975))
 
 ## 9.1 Little heterogeneity, no individual responder
 
-All pooling models estimate a small average effect: in the hierarchical model, $\bar\beta=-0.09$ (95% interval $-0.32$ to 0.11), with posterior probability 0.79 that it is negative, and in the clustering model $-0.07$ ($-0.25$ to 0.11). The autocorrelation is $\rho=0.22$ (0.16 to 0.28). The data show very little heterogeneity: the posterior median of $\sigma_\beta$ is 0.09 (0.01 to 0.31), and that of $\tau$ in the clustering model 0.10 (0.01 to 0.38). Both models therefore pull all 38 effects close to the average, to between $-0.13$ and $-0.03$ in the hierarchical model (Figure [4](#fig:raynaud)). No patient's 95% interval excludes zero in either model, and the largest posterior probability of benefit is 0.79 (hierarchical) and 0.76 (clustering).
+All pooling models estimate a small average effect: in the hierarchical model, $\bar\beta=-0.09$ (95% interval $-0.32$ to 0.11), with posterior probability 0.79 that it is negative, and in the clustering model $-0.07$ ($-0.25$ to 0.11). The autocorrelation is $\rho=0.22$ (0.16 to 0.28). The data show very little heterogeneity: the posterior median of $\sigma_\beta$ is 0.09 (0.01 to 0.31), and that of $\tau$ in the clustering model 0.10 (0.01 to 0.38). Both models therefore pull all 38 effects close to the average, to between $-0.13$ and $-0.03$ in the hierarchical model (Figure [4](#fig-raynaud)). No patient's 95% interval excludes zero in either model, and the largest posterior probability of benefit is 0.79 (hierarchical) and 0.76 (clustering).
 
-![Figure 4: Effects of sildenafil 40 mg on the Raynaud Condition Score in 38 patients (`raynaud`): posterior means and 95% credible intervals under the hierarchical model, the no-pooling reference and the clustering model with estimated $p_c$, with patients ordered by their no-pooling estimate. All fits: AR(1) errors, 20,000 iterations (first half discarded), seed 123.](figures/fig4_raynaud.svg){#fig:raynaud width="100%"}
+![Figure 4: Effects of sildenafil 40 mg on the Raynaud Condition Score in 38 patients (`raynaud`): posterior means and 95% credible intervals under the hierarchical model, the no-pooling reference and the clustering model with estimated $p_c$, with patients ordered by their no-pooling estimate. All fits: AR(1) errors, 20,000 iterations (first half discarded), seed 123.](figures/fig4_raynaud.svg){#fig-raynaud width="100%"}
 
 ## 9.2 When the clusters are the prior's
 
@@ -320,7 +320,7 @@ The no-pooling reference behaves differently: its intervals are 3.6 times as wid
 
 The other local-borrowing models agree with the clustering model, except MEM. DP-cal gives similar results (mean interval width 0.68, against 0.64 for the clustering model), and DP-$\Gamma$ learns a small concentration ($\kappa$ 0.61 on average, 2.5 clusters) and pools more (width 0.48). EXNEX assigns patients to its exchangeable component with posterior probability 0.85 on average and leaves the remaining weight on its almost unpooled component, so its intervals are twice as wide (1.29). MEM, in contrast, excludes zero from the 95% intervals of six patients, three in each direction. For patient 31, whose separate estimate ($-1.36$) is the most negative of all, MEM keeps as sources the ten patients with the next most negative estimates ($-0.88$ to $-0.38$) and pools with them: an estimate that is extreme by chance is pooled with other extreme estimates instead of being shrunk toward the majority.
 
-# 10 Choosing a model and its settings {#sec:choose}
+# 10 Choosing a model and its settings {#sec-choose}
 
 -   **The default.** Fit the clustering model with estimated $p_c$, `nof1_fit(data)`. It adapts the amount of clustering to the data, and in the simulations of the paper it was as accurate overall as the most accurate alternative and better calibrated.
 
@@ -340,9 +340,9 @@ The other local-borrowing models agree with the clustering model, except MEM. DP
 
 -   **MEM with many patients.** Interpret MEM results with care when sources are selected (more than 11 patients): in null simulations with independent errors, the share of patients whose intervals excluded zero was 0.5% with 10 patients (all sources kept), but 13% with 20 and 40% with 38 (Al-Mamun and Chapple, 2026).
 
-# 11 A recipe {#sec:recipe}
+# 11 A recipe {#sec-recipe}
 
-1.  **Arrange the data** with one row per observation, sorted by patient and time, and the columns of Table [1](#tab:columns).
+1.  **Arrange the data** with one row per observation, sorted by patient and time, and the columns of Table [1](#tab-columns).
 
 2.  **Fit the clustering model with estimated $p_c$** and AR(1) errors, the defaults of `nof1_fit()`.
 

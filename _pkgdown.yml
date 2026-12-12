@@ -2,7 +2,9 @@ url: https://abdullah-al-mamun-stat.github.io/BayesClustNof1/
 
 template:
   bootstrap: 5
-  math-rendering: mathjax
+  # KaTeX, not MathJax: pkgdown 2.2.1 resets window.MathJax after loading MathJax,
+  # so MathJax cannot load its extensions and \boldsymbol shows as red text
+  math-rendering: katex
 
 authors:
   Md. Abdullah Al-Mamun:
