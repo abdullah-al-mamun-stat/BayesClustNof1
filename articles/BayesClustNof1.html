@@ -5,13 +5,8 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Getting started with BayesClustNof1 • BayesClustNof1</title>
-<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
-  window.MathJax = {
-    chtml: {
-      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
-    }
-  };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -83,40 +78,46 @@ explains the models, their priors and the sampler in more depth.</p>
 <div class="section level2">
 <h2 id="the-models">The models<a class="anchor" aria-label="anchor" href="#the-models"></a>
 </h2>
-<p>Let <span class="math inline">\(y_{ik}\)</span> be the <span class="math inline">\(k\)</span>th outcome of patient <span class="math inline">\(i = 1, \dots, N\)</span>. All models use <span class="math display">\[
+<p>Let <span class="math inline">y_{ik}</span> be the <span class="math inline">k</span>th outcome of patient <span class="math inline">i = 1, \dots, N</span>. All models use <span class="math display">
 y_{ik} = \mu_i + \beta_i A_{ik} + \alpha t_{ik} + \mathbf{B}_{ik}^\top
 \boldsymbol\gamma + \delta P_{ik} + \varepsilon_{ik},
-\]</span> where <span class="math inline">\(A_{ik}\)</span> indicates
-active treatment, <span class="math inline">\(t_{ik}\)</span> is the day
-within the treatment period, <span class="math inline">\(\mathbf{B}_{ik}\)</span> holds block indicators
-and <span class="math inline">\(P_{ik}\)</span> indicates the second
-period within a block. The patient-specific treatment effect <span class="math inline">\(\beta_i\)</span> is the parameter of interest. The
-time, block and period effects have spike-and-slab priors, and the
+</span> where <span class="math inline">A_{ik}</span> indicates active
+treatment, <span class="math inline">t_{ik}</span> is the day within the
+treatment period, <span class="math inline">\mathbf{B}_{ik}</span> holds
+block indicators and <span class="math inline">P_{ik}</span> indicates
+the second period within a block. The patient-specific treatment effect
+<span class="math inline">\beta_i</span> is the parameter of interest.
+The time, block and period effects have spike-and-slab priors, and the
 errors are either independent or AR(1) within each treatment period. The
-models differ in the prior on the <span class="math inline">\(\mu_i\)</span> and <span class="math inline">\(\beta_i\)</span>:</p>
+models differ in the prior on the <span class="math inline">\mu_i</span>
+and <span class="math inline">\beta_i</span>:</p>
 <ul>
 <li>
 <strong>Hierarchical model</strong>
-(<code><a href="../reference/hierarchical_sampler.html">hierarchical_sampler()</a></code>): <span class="math inline">\(\beta_i \sim N(\tilde\beta,
-\sigma^2_\beta)\)</span> with a half-Cauchy prior on <span class="math inline">\(\sigma_\beta\)</span>. Every patient borrows from
-the same population distribution.</li>
+(<code><a href="../reference/hierarchical_sampler.html">hierarchical_sampler()</a></code>): <span class="math inline">\beta_i
+\sim N(\tilde\beta, \sigma^2_\beta)</span> with a half-Cauchy prior on
+<span class="math inline">\sigma_\beta</span>. Every patient borrows
+from the same population distribution.</li>
 <li>
 <strong>Home–host clustering model</strong>
 (<code><a href="../reference/clustering_sampler.html">clustering_sampler()</a></code>): each patient is either a
-<em>home</em> with its own value <span class="math inline">\(b_i \sim
-N(m, \tau^2)\)</span>, or a <em>guest</em> that takes the value of a
-home. The prior on the indicators is <span class="math inline">\(p(\boldsymbol\zeta) \propto r^{N-K}\)</span> with
-<span class="math inline">\(r = p_c/(1-p_c)\)</span>, where <span class="math inline">\(K\)</span> is the number of homes (clusters) and
-<span class="math inline">\(p_c\)</span> is the clustering probability.
-Patients borrow exactly within a cluster and partially across clusters.
-<code>clust_prob = 0</code> gives the hierarchical model (every patient
-is its own home) and <code>clust_prob = 1</code> complete pooling (all
-patients in one cluster, sharing one baseline and one treatment effect).
-In each iteration the sampler picks a patient <span class="math inline">\(N\)</span> times: a home proposes to join another
-home with all its guests or to split off part of its cluster, and a
-guest proposes to return home or to switch host.</li>
+<em>home</em> with its own value <span class="math inline">b_i \sim N(m,
+\tau^2)</span>, or a <em>guest</em> that takes the value of a home. The
+prior on the indicators is <span class="math inline">p(\boldsymbol\zeta)
+\propto r^{N-K}</span> with <span class="math inline">r =
+p_c/(1-p_c)</span>, where <span class="math inline">K</span> is the
+number of homes (clusters) and <span class="math inline">p_c</span> is
+the clustering probability. Patients borrow exactly within a cluster and
+partially across clusters. <code>clust_prob = 0</code> gives the
+hierarchical model (every patient is its own home) and
+<code>clust_prob = 1</code> complete pooling (all patients in one
+cluster, sharing one baseline and one treatment effect). In each
+iteration the sampler picks a patient <span class="math inline">N</span>
+times: a home proposes to join another home with all its guests or to
+split off part of its cluster, and a guest proposes to return home or to
+switch host.</li>
 <li>
-<strong>Clustering model with estimated <span class="math inline">\(p_c\)</span></strong>
+<strong>Clustering model with estimated <span class="math inline">p_c</span></strong>
 (<code>clustering_sampler(..., estimate_pc = TRUE)</code>): the
 clustering probabilities of the baselines and of the treatment effects
 each get a Beta prior (default Beta(1, 1)) and are learned from the
@@ -125,24 +126,24 @@ data. The paper recommends this as the default.</li>
 <strong>No-pooling reference</strong>: the hierarchical model with
 the between-patient variances fixed at 25
 (<code>hierarchical_sampler(..., sigma_sq_mu = 25, sigma_sq_beta = 25)</code>),
-so that each <span class="math inline">\(\beta_i\)</span> is estimated
+so that each <span class="math inline">\beta_i</span> is estimated
 almost entirely from the patient’s own data.</li>
 <li>
 <strong>Other forms of local borrowing</strong>, used in the paper
 for comparison: Dirichlet-process mixtures with the same base
-distribution (<code><a href="../reference/dp_sampler.html">dp_sampler()</a></code>; concentration <span class="math inline">\(\kappa \sim\)</span> Gamma(1, 1), or fixed, for
+distribution (<code><a href="../reference/dp_sampler.html">dp_sampler()</a></code>; concentration <span class="math inline">\kappa \sim</span> Gamma(1, 1), or fixed, for
 example at the value from <code><a href="../reference/calibrate_dp_kappa.html">calibrate_dp_kappa()</a></code> that gives
 the same prior mean number of clusters as the clustering model with
-<span class="math inline">\(p_c = 0.3\)</span>), the
+<span class="math inline">p_c = 0.3</span>), the
 exchangeability–nonexchangeability model (<code><a href="../reference/exnex_sampler.html">exnex_sampler()</a></code>)
 and the two-stage multisource exchangeability model
 (<code><a href="../reference/mem_fit.html">mem_fit()</a></code>).</li>
 </ul>
 <p><code><a href="../reference/nof1_fit.html">nof1_fit()</a></code> fits any of these models from a data frame,
 with the settings recommended in the paper as defaults (AR(1) errors,
-20,000 iterations, <span class="math inline">\(p_c\)</span> estimated),
-and <code><a href="../reference/patient_effects.html">patient_effects()</a></code> returns the patient-specific effects
-of any fit.</p>
+20,000 iterations, <span class="math inline">p_c</span> estimated), and
+<code><a href="../reference/patient_effects.html">patient_effects()</a></code> returns the patient-specific effects of
+any fit.</p>
 </div>
 <div class="section level2">
 <h2 id="data-format">Data format<a class="anchor" aria-label="anchor" href="#data-format"></a>
@@ -220,11 +221,11 @@ is discarded as burn-in. The paper uses 20,000 iterations and
 <h2 id="patient-specific-treatment-effects">Patient-specific treatment effects<a class="anchor" aria-label="anchor" href="#patient-specific-treatment-effects"></a>
 </h2>
 <p><code>subject_summary</code> gives the posterior mean and 95%
-credible interval of each <span class="math inline">\(\mu_i\)</span> and
-<span class="math inline">\(\beta_i\)</span>. The posterior draws after
+credible interval of each <span class="math inline">\mu_i</span> and
+<span class="math inline">\beta_i</span>. The posterior draws after
 burn-in are in <code>posterior_samples</code>; from them we compute the
-posterior probability of benefit, <span class="math inline">\(P(\beta_i
-&gt; 0 \mid y)\)</span>.</p>
+posterior probability of benefit, <span class="math inline">P(\beta_i
+&gt; 0 \mid y)</span>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_benefit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">posterior_samples</span><span class="op">$</span><span class="va">beta</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">beta_true</span>, <span class="va">d</span><span class="op">$</span><span class="va">ID</span>, <span class="va">unique</span><span class="op">)</span></span>
@@ -256,7 +257,7 @@ posterior probability of benefit, <span class="math inline">\(P(\beta_i
 <span><span class="co">#&gt; 8           0.543</span></span>
 <span><span class="co">#&gt; 9           0.699</span></span>
 <span><span class="co">#&gt; 10          0.621</span></span></code></pre></div>
-<p>In the paper a patient is called a responder when <span class="math inline">\(P(\beta_i &gt; 0 \mid y) &gt; 0.95\)</span>:</p>
+<p>In the paper a patient is called a responder when <span class="math inline">P(\beta_i &gt; 0 \mid y) &gt; 0.95</span>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">p_benefit</span><span class="op">(</span><span class="va">fit_c</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0.95</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 3 7</span></span>
@@ -312,7 +313,7 @@ of each nuisance effect, averaged over the conditional probabilities
 <h2 id="clusters-and-similarity-between-patients">Clusters and similarity between patients<a class="anchor" aria-label="anchor" href="#clusters-and-similarity-between-patients"></a>
 </h2>
 <p><code>coclustering_beta[i, j]</code> is the posterior probability
-that patients <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> share the same treatment effect.</p>
+that patients <span class="math inline">i</span> and <span class="math inline">j</span> share the same treatment effect.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">S</span> <span class="op">&lt;-</span> <span class="va">fit_c</span><span class="op">$</span><span class="va">coclustering_beta</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">N</span>, <span class="fl">1</span><span class="op">:</span><span class="va">N</span>, <span class="va">S</span><span class="op">[</span>, <span class="va">N</span><span class="op">:</span><span class="fl">1</span><span class="op">]</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, xlab <span class="op">=</span> <span class="st">"Patient"</span>, ylab <span class="op">=</span> <span class="st">"Patient"</span>,</span>
@@ -372,13 +373,14 @@ information):</p>
 <div class="section level2">
 <h2 id="choosing-the-clustering-probability">Choosing the clustering probability<a class="anchor" aria-label="anchor" href="#choosing-the-clustering-probability"></a>
 </h2>
-<p><span class="math inline">\(p_c\)</span> sets the prior number of
-clusters, which <code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code> computes. For <span class="math inline">\(N = 10\)</span> the prior mean of <span class="math inline">\(K\)</span> is 6.9, 5.3, 4.5 and 3.0 for <span class="math inline">\(p_c = 0.1, 0.3, 0.5, 0.9\)</span>:</p>
+<p><span class="math inline">p_c</span> sets the prior number of
+clusters, which <code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code> computes. For <span class="math inline">N = 10</span> the prior mean of <span class="math inline">K</span> is 6.9, 5.3, 4.5 and 3.0 for <span class="math inline">p_c = 0.1, 0.3, 0.5, 0.9</span>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">pc</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/prior_n_clusters.html">prior_n_clusters</a></span><span class="op">(</span><span class="fl">10</span>, clust_prob <span class="op">=</span> <span class="va">pc</span><span class="op">)</span><span class="op">$</span><span class="va">mean</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 6.91 5.35 4.53 3.02</span></span></code></pre></div>
-<p>The paper recommends estimating <span class="math inline">\(p_c\)</span>, separately for the baselines and the
-treatment effects, each with a Beta(1, 1) prior:</p>
+<p>The paper recommends estimating <span class="math inline">p_c</span>,
+separately for the baselines and the treatment effects, each with a
+Beta(1, 1) prior:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fit_pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/clustering_sampler.html">clustering_sampler</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">20000</span>, ID <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">ID</span>, Y <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">Y</span>, A <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">A</span>, t <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">t</span>,</span>
@@ -387,7 +389,7 @@ treatment effects, each with a Beta(1, 1) prior:</p>
 <span><span class="co">#&gt;   parameter      mean   lower_95  upper_95</span></span>
 <span><span class="co">#&gt; 7     pc_mu 0.2589138 0.04231834 0.6223346</span></span>
 <span><span class="co">#&gt; 8   pc_beta 0.5836560 0.07370809 0.9787692</span></span></code></pre></div>
-<p>With a fixed <span class="math inline">\(p_c\)</span>, it is good
+<p>With a fixed <span class="math inline">p_c</span>, it is good
 practice to refit the model with several values:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">pc</span><span class="op">)</span> <span class="op">{</span></span>
@@ -409,7 +411,7 @@ simulated data.)</p>
 <h2 id="checking-convergence">Checking convergence<a class="anchor" aria-label="anchor" href="#checking-convergence"></a>
 </h2>
 <p>Run several chains from different seeds and compare them, for example
-with the potential scale reduction factor of each <span class="math inline">\(\beta_i\)</span>:</p>
+with the potential scale reduction factor of each <span class="math inline">\beta_i</span>:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">chains</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">+</span> <span class="va">s</span><span class="op">)</span></span>
@@ -450,7 +452,7 @@ compares the models over 80,000 datasets):</p>
 <p>The Dirichlet-process mixture can also be calibrated to the prior
 mean number of clusters of the clustering model
 (<code>kappa = "calibrated"</code>), and the clustering model can be
-fitted with a fixed <span class="math inline">\(p_c\)</span>
+fitted with a fixed <span class="math inline">p_c</span>
 (<code>clust_prob = 0.3</code>):</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/calibrate_dp_kappa.html">calibrate_dp_kappa</a></span><span class="op">(</span>N <span class="op">=</span> <span class="fl">10</span>, clust_prob <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
@@ -529,14 +531,14 @@ Raynaud phenomenon (Roustit et al., 2018), comparing placebo with
 sildenafil 40 mg in 38 patients (1,537 daily observations). These data
 are included as <code>raynaud</code> (see <code><a href="../reference/raynaud.html">?raynaud</a></code> for how
 they were derived from the public data). Lower scores mean fewer
-symptoms, so <span class="math inline">\(\beta_i &lt; 0\)</span> favors
+symptoms, so <span class="math inline">\beta_i &lt; 0</span> favors
 sildenafil.</p>
 <p>The paper fits the hierarchical model, the clustering model with
-<span class="math inline">\(p_c = 0.3\)</span> and the no-pooling
-reference, each with independent and with AR(1) errors, using 20,000
-iterations and seed 123. The following code refits all six models (about
-a minute) and rebuilds the table of the application in the paper; the
-posterior draws are identical to those reported.</p>
+<span class="math inline">p_c = 0.3</span> and the no-pooling reference,
+each with independent and with AR(1) errors, using 20,000 iterations and
+seed 123. The following code refits all six models (about a minute) and
+rebuilds the table of the application in the paper; the posterior draws
+are identical to those reported.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">raynaud</span></span>
 <span><span class="va">fit_raynaud</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span>, <span class="va">ar1</span><span class="op">)</span> <span class="op">{</span></span>
@@ -663,15 +665,15 @@ posterior draws are identical to those reported.</p>
 </tr>
 </tbody>
 </table>
-<p>Here <span class="math inline">\(\bar\beta\)</span> is the average of
-the 38 patient effects, <span class="math inline">\(\beta_{31}\)</span>
-and <span class="math inline">\(\beta_{32}\)</span> are the patients
-with the most negative and most positive separate estimates, width is
-the mean width of the 95% intervals of the <span class="math inline">\(\beta_i\)</span>, <span class="math inline">\(n_{95}\)</span> is the number of patients whose
-95% interval excludes zero, and <span class="math inline">\(K_\beta\)</span> is the posterior mean number of
-clusters.</p>
-<p>The posterior probability that each patient benefits, <span class="math inline">\(P(\beta_i &lt; 0 \mid y)\)</span>, in the models
-with AR(1) errors:</p>
+<p>Here <span class="math inline">\bar\beta</span> is the average of the
+38 patient effects, <span class="math inline">\beta_{31}</span> and
+<span class="math inline">\beta_{32}</span> are the patients with the
+most negative and most positive separate estimates, width is the mean
+width of the 95% intervals of the <span class="math inline">\beta_i</span>, <span class="math inline">n_{95}</span> is the number of patients whose 95%
+interval excludes zero, and <span class="math inline">K_\beta</span> is
+the posterior mean number of clusters.</p>
+<p>The posterior probability that each patient benefits, <span class="math inline">P(\beta_i &lt; 0 \mid y)</span>, in the models with
+AR(1) errors:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_sild</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">f</span><span class="op">$</span><span class="va">posterior_samples</span><span class="op">$</span><span class="va">beta</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">ray</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hier_AR1"</span>, <span class="st">"clust_AR1"</span>, <span class="st">"nopool_AR1"</span><span class="op">)</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu">p_sild</span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
@@ -832,12 +834,12 @@ reported.</p>
 </tbody>
 </table>
 <p>Here <code>max_P_benefit</code> is the largest posterior probability
-over patients that <span class="math inline">\(\beta_i &lt; 0\)</span>,
-and <code>max_P_harm</code> the largest that <span class="math inline">\(\beta_i &gt; 0\)</span>. With 38 patients, MEM
-keeps for each patient the 10 patients whose estimates are most similar
-to its own, so an estimate that is extreme by chance is pooled with
-other extreme estimates; it is the only model here whose intervals
-exclude zero for some patients.</p>
+over patients that <span class="math inline">\beta_i &lt; 0</span>, and
+<code>max_P_harm</code> the largest that <span class="math inline">\beta_i &gt; 0</span>. With 38 patients, MEM keeps
+for each patient the 10 patients whose estimates are most similar to its
+own, so an estimate that is extreme by chance is pooled with other
+extreme estimates; it is the only model here whose intervals exclude
+zero for some patients.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

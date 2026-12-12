@@ -15,38 +15,37 @@ explains the models, their priors and the sampler in more depth.
 
 ## The models
 
-Let \\y\_{ik}\\ be the \\k\\th outcome of patient \\i = 1, \dots, N\\.
-All models use \\ y\_{ik} = \mu_i + \beta_i A\_{ik} + \alpha t\_{ik} +
+Let y\_{ik} be the kth outcome of patient i = 1, \dots, N. All models
+use y\_{ik} = \mu_i + \beta_i A\_{ik} + \alpha t\_{ik} +
 \mathbf{B}\_{ik}^\top \boldsymbol\gamma + \delta P\_{ik} +
-\varepsilon\_{ik}, \\ where \\A\_{ik}\\ indicates active treatment,
-\\t\_{ik}\\ is the day within the treatment period, \\\mathbf{B}\_{ik}\\
-holds block indicators and \\P\_{ik}\\ indicates the second period
-within a block. The patient-specific treatment effect \\\beta_i\\ is the
-parameter of interest. The time, block and period effects have
-spike-and-slab priors, and the errors are either independent or AR(1)
-within each treatment period. The models differ in the prior on the
-\\\mu_i\\ and \\\beta_i\\:
+\varepsilon\_{ik}, where A\_{ik} indicates active treatment, t\_{ik} is
+the day within the treatment period, \mathbf{B}\_{ik} holds block
+indicators and P\_{ik} indicates the second period within a block. The
+patient-specific treatment effect \beta_i is the parameter of interest.
+The time, block and period effects have spike-and-slab priors, and the
+errors are either independent or AR(1) within each treatment period. The
+models differ in the prior on the \mu_i and \beta_i:
 
 - **Hierarchical model**
   ([`hierarchical_sampler()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/hierarchical_sampler.md)):
-  \\\beta_i \sim N(\tilde\beta, \sigma^2\_\beta)\\ with a half-Cauchy
-  prior on \\\sigma\_\beta\\. Every patient borrows from the same
-  population distribution.
+  \beta_i \sim N(\tilde\beta, \sigma^2\_\beta) with a half-Cauchy prior
+  on \sigma\_\beta. Every patient borrows from the same population
+  distribution.
 - **Home–host clustering model**
   ([`clustering_sampler()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/clustering_sampler.md)):
-  each patient is either a *home* with its own value \\b_i \sim N(m,
-  \tau^2)\\, or a *guest* that takes the value of a home. The prior on
-  the indicators is \\p(\boldsymbol\zeta) \propto r^{N-K}\\ with \\r =
-  p_c/(1-p_c)\\, where \\K\\ is the number of homes (clusters) and
-  \\p_c\\ is the clustering probability. Patients borrow exactly within
-  a cluster and partially across clusters. `clust_prob = 0` gives the
-  hierarchical model (every patient is its own home) and
-  `clust_prob = 1` complete pooling (all patients in one cluster,
-  sharing one baseline and one treatment effect). In each iteration the
-  sampler picks a patient \\N\\ times: a home proposes to join another
-  home with all its guests or to split off part of its cluster, and a
-  guest proposes to return home or to switch host.
-- **Clustering model with estimated \\p_c\\**
+  each patient is either a *home* with its own value b_i \sim N(m,
+  \tau^2), or a *guest* that takes the value of a home. The prior on the
+  indicators is p(\boldsymbol\zeta) \propto r^{N-K} with r =
+  p_c/(1-p_c), where K is the number of homes (clusters) and p_c is the
+  clustering probability. Patients borrow exactly within a cluster and
+  partially across clusters. `clust_prob = 0` gives the hierarchical
+  model (every patient is its own home) and `clust_prob = 1` complete
+  pooling (all patients in one cluster, sharing one baseline and one
+  treatment effect). In each iteration the sampler picks a patient N
+  times: a home proposes to join another home with all its guests or to
+  split off part of its cluster, and a guest proposes to return home or
+  to switch host.
+- **Clustering model with estimated p_c**
   (`clustering_sampler(..., estimate_pc = TRUE)`): the clustering
   probabilities of the baselines and of the treatment effects each get a
   Beta prior (default Beta(1, 1)) and are learned from the data. The
@@ -54,17 +53,16 @@ within each treatment period. The models differ in the prior on the
 - **No-pooling reference**: the hierarchical model with the
   between-patient variances fixed at 25
   (`hierarchical_sampler(..., sigma_sq_mu = 25, sigma_sq_beta = 25)`),
-  so that each \\\beta_i\\ is estimated almost entirely from the
-  patient’s own data.
+  so that each \beta_i is estimated almost entirely from the patient’s
+  own data.
 - **Other forms of local borrowing**, used in the paper for comparison:
   Dirichlet-process mixtures with the same base distribution
   ([`dp_sampler()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/dp_sampler.md);
-  concentration \\\kappa \sim\\ Gamma(1, 1), or fixed, for example at
-  the value from
+  concentration \kappa \sim Gamma(1, 1), or fixed, for example at the
+  value from
   [`calibrate_dp_kappa()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/calibrate_dp_kappa.md)
   that gives the same prior mean number of clusters as the clustering
-  model with \\p_c = 0.3\\), the exchangeability–nonexchangeability
-  model
+  model with p_c = 0.3), the exchangeability–nonexchangeability model
   ([`exnex_sampler()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/exnex_sampler.md))
   and the two-stage multisource exchangeability model
   ([`mem_fit()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/mem_fit.md)).
@@ -72,7 +70,7 @@ within each treatment period. The models differ in the prior on the
 [`nof1_fit()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/nof1_fit.md)
 fits any of these models from a data frame, with the settings
 recommended in the paper as defaults (AR(1) errors, 20,000 iterations,
-\\p_c\\ estimated), and
+p_c estimated), and
 [`patient_effects()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/patient_effects.md)
 returns the patient-specific effects of any fit.
 
@@ -127,9 +125,9 @@ fit_h <- hierarchical_sampler(iter = 20000, ID = d$ID, Y = d$Y, A = d$A, t = d$t
 ## Patient-specific treatment effects
 
 `subject_summary` gives the posterior mean and 95% credible interval of
-each \\\mu_i\\ and \\\beta_i\\. The posterior draws after burn-in are in
+each \mu_i and \beta_i. The posterior draws after burn-in are in
 `posterior_samples`; from them we compute the posterior probability of
-benefit, \\P(\beta_i \> 0 \mid y)\\.
+benefit, P(\beta_i \> 0 \mid y).
 
 ``` r
 
@@ -165,8 +163,8 @@ data.frame(ID = fit_c$subject_summary$ID, true = truth,
 #> 10          0.621
 ```
 
-In the paper a patient is called a responder when \\P(\beta_i \> 0 \mid
-y) \> 0.95\\:
+In the paper a patient is called a responder when P(\beta_i \> 0 \mid y)
+\> 0.95:
 
 ``` r
 
@@ -230,8 +228,8 @@ Monte Carlo error than the proportion of draws).
 
 ## Clusters and similarity between patients
 
-`coclustering_beta[i, j]` is the posterior probability that patients
-\\i\\ and \\j\\ share the same treatment effect.
+`coclustering_beta[i, j]` is the posterior probability that patients i
+and j share the same treatment effect.
 
 ``` r
 
@@ -300,10 +298,10 @@ part
 
 ## Choosing the clustering probability
 
-\\p_c\\ sets the prior number of clusters, which
+p_c sets the prior number of clusters, which
 [`prior_n_clusters()`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/prior_n_clusters.md)
-computes. For \\N = 10\\ the prior mean of \\K\\ is 6.9, 5.3, 4.5 and
-3.0 for \\p_c = 0.1, 0.3, 0.5, 0.9\\:
+computes. For N = 10 the prior mean of K is 6.9, 5.3, 4.5 and 3.0 for
+p_c = 0.1, 0.3, 0.5, 0.9:
 
 ``` r
 
@@ -311,8 +309,8 @@ sapply(c(0.1, 0.3, 0.5, 0.9), function(pc) round(prior_n_clusters(10, clust_prob
 #> [1] 6.91 5.35 4.53 3.02
 ```
 
-The paper recommends estimating \\p_c\\, separately for the baselines
-and the treatment effects, each with a Beta(1, 1) prior:
+The paper recommends estimating p_c, separately for the baselines and
+the treatment effects, each with a Beta(1, 1) prior:
 
 ``` r
 
@@ -325,8 +323,8 @@ fit_pc$other_summary[fit_pc$other_summary$parameter %in% c("pc_mu", "pc_beta"), 
 #> 8   pc_beta 0.5836560 0.07370809 0.9787692
 ```
 
-With a fixed \\p_c\\, it is good practice to refit the model with
-several values:
+With a fixed p_c, it is good practice to refit the model with several
+values:
 
 ``` r
 
@@ -350,7 +348,7 @@ simulated data.)
 ## Checking convergence
 
 Run several chains from different seeds and compare them, for example
-with the potential scale reduction factor of each \\\beta_i\\:
+with the potential scale reduction factor of each \beta_i:
 
 ``` r
 
@@ -398,7 +396,7 @@ data.frame(model = models,
 
 The Dirichlet-process mixture can also be calibrated to the prior mean
 number of clusters of the clustering model (`kappa = "calibrated"`), and
-the clustering model can be fitted with a fixed \\p_c\\
+the clustering model can be fitted with a fixed p_c
 (`clust_prob = 0.3`):
 
 ``` r
@@ -471,10 +469,10 @@ sildenafil 40 mg in 38 patients (1,537 daily observations). These data
 are included as `raynaud` (see
 [`?raynaud`](https://abdullah-al-mamun-stat.github.io/BayesClustNof1/reference/raynaud.md)
 for how they were derived from the public data). Lower scores mean fewer
-symptoms, so \\\beta_i \< 0\\ favors sildenafil.
+symptoms, so \beta_i \< 0 favors sildenafil.
 
-The paper fits the hierarchical model, the clustering model with \\p_c =
-0.3\\ and the no-pooling reference, each with independent and with AR(1)
+The paper fits the hierarchical model, the clustering model with p_c =
+0.3 and the no-pooling reference, each with independent and with AR(1)
 errors, using 20,000 iterations and seed 123. The following code refits
 all six models (about a minute) and rebuilds the table of the
 application in the paper; the posterior draws are identical to those
@@ -529,15 +527,14 @@ knitr::kable(tab, row.names = FALSE)
 | AR(1) | Clustering (p_c = 0.3) | -0.08 (-0.27, 0.12) | -0.11 (-0.47, 0.17) | -0.05 (-0.34, 0.31) | 0.63 | 0 | 0.22 | 15.4 |
 | AR(1) | No pooling | -0.09 (-0.28, 0.10) | -1.51 (-2.89, -0.10) | 1.30 (-0.09, 2.71) | 2.38 | 1 | 0.23 | – |
 
-Here \\\bar\beta\\ is the average of the 38 patient effects,
-\\\beta\_{31}\\ and \\\beta\_{32}\\ are the patients with the most
-negative and most positive separate estimates, width is the mean width
-of the 95% intervals of the \\\beta_i\\, \\n\_{95}\\ is the number of
-patients whose 95% interval excludes zero, and \\K\_\beta\\ is the
-posterior mean number of clusters.
+Here \bar\beta is the average of the 38 patient effects, \beta\_{31} and
+\beta\_{32} are the patients with the most negative and most positive
+separate estimates, width is the mean width of the 95% intervals of the
+\beta_i, n\_{95} is the number of patients whose 95% interval excludes
+zero, and K\_\beta is the posterior mean number of clusters.
 
-The posterior probability that each patient benefits, \\P(\beta_i \< 0
-\mid y)\\, in the models with AR(1) errors:
+The posterior probability that each patient benefits, P(\beta_i \< 0
+\mid y), in the models with AR(1) errors:
 
 ``` r
 
@@ -595,11 +592,11 @@ knitr::kable(tab2, row.names = FALSE)
 | AR(1) | MEM (10 sources) | -0.07 | 1.04 | 6 | 0.99 | 0.99 | – |
 
 Here `max_P_benefit` is the largest posterior probability over patients
-that \\\beta_i \< 0\\, and `max_P_harm` the largest that \\\beta_i \>
-0\\. With 38 patients, MEM keeps for each patient the 10 patients whose
-estimates are most similar to its own, so an estimate that is extreme by
-chance is pooled with other extreme estimates; it is the only model here
-whose intervals exclude zero for some patients.
+that \beta_i \< 0, and `max_P_harm` the largest that \beta_i \> 0. With
+38 patients, MEM keeps for each patient the 10 patients whose estimates
+are most similar to its own, so an estimate that is extreme by chance is
+pooled with other extreme estimates; it is the only model here whose
+intervals exclude zero for some patients.
 
 ## References
 

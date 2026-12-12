@@ -5,13 +5,8 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Borrowing Strength Across a Series of N-of-1 Trials • BayesClustNof1</title>
-<!-- mathjax math --><script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script><script>
-  window.MathJax = {
-    chtml: {
-      fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
-    }
-  };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -88,21 +83,21 @@ and the responders are pulled toward the majority.</p></li>
 patient either keeps its own value (a home) or copies the value of
 another patient (a guest). Patients with similar effects share one
 value, and the home values are themselves shrunk toward a common mean. A
-single clustering probability <span class="math inline">\(p_c\)</span>
-runs from the hierarchical model (<span class="math inline">\(p_c=0\)</span>) to complete pooling (<span class="math inline">\(p_c=1\)</span>), and the prior it induces on
-partitions has a closed form, so <span class="math inline">\(p_c\)</span> can be learned from the
-data.</p></li>
+single clustering probability <span class="math inline">p_c</span> runs
+from the hierarchical model (<span class="math inline">p_c=0</span>) to
+complete pooling (<span class="math inline">p_c=1</span>), and the prior
+it induces on partitions has a closed form, so <span class="math inline">p_c</span> can be learned from the data.</p></li>
 <li><p><code>BayesClustNof1</code> fits these models and the main
 alternatives (Dirichlet-process mixtures, EXNEX and a multisource
 exchangeability model) through one function, <code><a href="../reference/nof1_fit.html">nof1_fit()</a></code>,
 with the recommendations of the paper as defaults: AR(1) errors within
-treatment periods, 20,000 iterations and <span class="math inline">\(p_c\)</span> estimated. Report each patient’s
-effect with its interval, and read the base standard deviation and the
+treatment periods, 20,000 iterations and <span class="math inline">p_c</span> estimated. Report each patient’s effect
+with its interval, and read the base standard deviation and the
 similarity matrix before interpreting any partition.</p></li>
 </ul>
 </blockquote>
 <div class="section level2">
-<h2 id="sec:intro">1 Many small trials, one question per patient<a class="anchor" aria-label="anchor" href="#sec:intro"></a>
+<h2 id="sec-intro">1 Many small trials, one question per patient<a class="anchor" aria-label="anchor" href="#sec-intro"></a>
 </h2>
 <p>In an N-of-1 trial a single patient receives two treatments, an
 active one and a control, in repeated periods, usually arranged in
@@ -125,15 +120,15 @@ estimate is pulled toward those of other patients, by an amount that
 depends on how much the patients appear to differ.</p>
 <p>This guide tells the story of borrowing for patient-specific
 treatment effects. It sets out the outcome model shared by all models
-(Section <a href="#sec:outcome">2</a>); shows how the hierarchical model
-borrows and why its borrowing is global (Section <a href="#sec:global">3</a>); presents the home–host clustering model, the
+(Section <a href="#sec-outcome">2</a>); shows how the hierarchical model
+borrows and why its borrowing is global (Section <a href="#sec-global">3</a>); presents the home–host clustering model, the
 prior it places on partitions and the estimation of its clustering
-probability (Sections <a href="#sec:clust">4</a>–<a href="#sec:pc">5</a>); explains how the models are fitted (Section <a href="#sec:mcmc">6</a>); reads the output on a simulated example
-(Section <a href="#sec:output">7</a>); describes the other forms of
-local borrowing in the package (Section <a href="#sec:other">8</a>);
+probability (Sections <a href="#sec-clust">4</a>–<a href="#sec-pc">5</a>); explains how the models are fitted (Section <a href="#sec-mcmc">6</a>); reads the output on a simulated example
+(Section <a href="#sec-output">7</a>); describes the other forms of
+local borrowing in the package (Section <a href="#sec-other">8</a>);
 analyses a published series of trials of sildenafil for Raynaud
-phenomenon (Section <a href="#sec:raynaud">9</a>); and ends with advice
-on choosing a model and a recipe (Sections <a href="#sec:choose">10</a>–<a href="#sec:recipe">11</a>). The methods and
+phenomenon (Section <a href="#sec-raynaud">9</a>); and ends with advice
+on choosing a model and a recipe (Sections <a href="#sec-choose">10</a>–<a href="#sec-recipe">11</a>). The methods and
 their evaluation in simulations are in Al-Mamun and Chapple (2026).
 Every result for the two data sets below was computed with
 <code>BayesClustNof1</code> (version 0.4.0); the code of each fit is
@@ -145,33 +140,30 @@ simulated series of 10 patients with 5 blocks, each block holding one
 treatment period and one control period in random order, and 6 daily
 outcomes per period (600 observations); patients 3 and 7 have a true
 treatment effect of 1.5 and the other eight have none, and the errors
-are autocorrelated with <span class="math inline">\(\rho=0.4\)</span>.
+are autocorrelated with <span class="math inline">\rho=0.4</span>.
 <code>raynaud</code> holds the 1,537 daily Raynaud Condition Scores of
 38 patients from the trials of Roustit et al. (2018), restricted to the
 placebo and sildenafil 40 mg weeks.</p>
 </div>
 <div class="section level2">
-<h2 id="sec:outcome">2 The outcome model<a class="anchor" aria-label="anchor" href="#sec:outcome"></a>
+<h2 id="sec-outcome">2 The outcome model<a class="anchor" aria-label="anchor" href="#sec-outcome"></a>
 </h2>
-<p>Let <span class="math inline">\(y_{ik}\)</span> be the <span class="math inline">\(k\)</span>th outcome of patient <span class="math inline">\(i=1,\dots,N\)</span>. Every model in the package
+<p>Let <span class="math inline">y_{ik}</span> be the <span class="math inline">k</span>th outcome of patient <span class="math inline">i=1,\dots,N</span>. Every model in the package
 uses</p>
-<p><span class="math display">\[y_{ik} = \mu_i + \beta_i A_{ik} +
-\alpha\, t_{ik} + \mathbf{B}_{ik}^{\top}\boldsymbol\gamma + \delta
-P_{ik} + \varepsilon_{ik},
-\tag{1}\]</span></p>
-<p>where <span class="math inline">\(A_{ik}\in\{0,1\}\)</span> indicates
-the active treatment, <span class="math inline">\(t_{ik}\)</span> is the
-day within the treatment period, <span class="math inline">\(\mathbf{B}_{ik}\)</span> holds indicators of
-blocks <span class="math inline">\(2,\dots,B\)</span>, and <span class="math inline">\(P_{ik}\)</span> indicates the second period of a
-block. The patient-specific treatment effects <span class="math inline">\(\beta_i\)</span> are the parameters of interest;
-<span class="math inline">\(\mu_i\)</span> is patient <span class="math inline">\(i\)</span>’s mean under control (in the first
-block and period, at <span class="math inline">\(t_{ik}=0\)</span>). The
-time trend <span class="math inline">\(\alpha\)</span>, the block
-effects <span class="math inline">\(\boldsymbol\gamma\)</span> and the
-period effect <span class="math inline">\(\delta\)</span> describe the
-design and are shared by all patients. Table <a href="#tab:columns">1</a> shows how the terms map to the columns of a
-data set.</p>
-<p><span id="tab:columns"></span></p>
+<p><span class="math display">y_{ik} = \mu_i + \beta_i A_{ik} + \alpha\,
+t_{ik} + \mathbf{B}_{ik}^{\top}\boldsymbol\gamma + \delta P_{ik} +
+\varepsilon_{ik},
+\tag{1}</span></p>
+<p>where <span class="math inline">A_{ik}\in\{0,1\}</span> indicates the
+active treatment, <span class="math inline">t_{ik}</span> is the day
+within the treatment period, <span class="math inline">\mathbf{B}_{ik}</span> holds indicators of blocks
+<span class="math inline">2,\dots,B</span>, and <span class="math inline">P_{ik}</span> indicates the second period of a
+block. The patient-specific treatment effects <span class="math inline">\beta_i</span> are the parameters of interest; <span class="math inline">\mu_i</span> is patient <span class="math inline">i</span>’s mean under control (in the first block
+and period, at <span class="math inline">t_{ik}=0</span>). The time
+trend <span class="math inline">\alpha</span>, the block effects <span class="math inline">\boldsymbol\gamma</span> and the period effect <span class="math inline">\delta</span> describe the design and are shared by
+all patients. Table <a href="#tab-columns">1</a> shows how the terms map
+to the columns of a data set.</p>
+<p><span id="tab-columns"></span></p>
 <p><strong>Table 1:</strong> The columns that <code><a href="../reference/nof1_fit.html">nof1_fit()</a></code>
 expects (other names can be mapped with its <code>columns</code>
 argument). The rows must be sorted by patient and time.</p>
@@ -189,32 +181,32 @@ argument). The rows must be sorted by patient and time.</p>
 <tbody>
 <tr class="odd">
 <td><code>ID</code></td>
-<td><span class="math inline">\(i\)</span></td>
+<td><span class="math inline">i</span></td>
 <td>patient identifier; each patient’s rows contiguous</td>
 </tr>
 <tr class="even">
 <td><code>Y</code></td>
-<td><span class="math inline">\(y_{ik}\)</span></td>
+<td><span class="math inline">y_{ik}</span></td>
 <td>outcome</td>
 </tr>
 <tr class="odd">
 <td><code>A</code></td>
-<td><span class="math inline">\(A_{ik}\)</span></td>
+<td><span class="math inline">A_{ik}</span></td>
 <td>treatment; the lower of its two values is the control</td>
 </tr>
 <tr class="even">
 <td><code>t</code></td>
-<td><span class="math inline">\(t_{ik}\)</span></td>
+<td><span class="math inline">t_{ik}</span></td>
 <td>day within the treatment period</td>
 </tr>
 <tr class="odd">
 <td><code>B</code></td>
-<td><span class="math inline">\(\mathbf{B}_{ik}\)</span></td>
+<td><span class="math inline">\mathbf{B}_{ik}</span></td>
 <td>block; the lowest value is the reference block</td>
 </tr>
 <tr class="even">
 <td><code>P</code></td>
-<td><span class="math inline">\(P_{ik}\)</span></td>
+<td><span class="math inline">P_{ik}</span></td>
 <td>position of the period within its block; the lowest value is the
 reference</td>
 </tr>
@@ -225,95 +217,93 @@ reference</td>
 </h3>
 <p>Whether a trial has a time trend, block effects or a period effect is
 not known in advance, and including a term that is absent costs
-precision. Each of <span class="math inline">\(\theta\in\{\alpha,\gamma_2,\dots,\gamma_B,\delta\}\)</span>
-therefore has a spike-and-slab prior (George and McCulloch, 1993): <span class="math display">\[\theta = 0 \ \text{ if } \omega_\theta = 0,
-\qquad \theta \mid \omega_\theta = 1 \sim
-\mathcal{N}(0,\sigma^2_\theta), \qquad \omega_\theta \sim
-\text{Bernoulli}(p_\theta),\]</span> with <span class="math inline">\(p_\theta = 0.1\)</span> and <span class="math inline">\(\sigma^2_\theta = 1\)</span> by default. Each
-effect is a priori probably absent, and it enters the model only when
-the data ask for it. The output reports each effect’s posterior mean and
-its posterior inclusion probability <span class="math inline">\(P(\omega_\theta = 1\mid \mathbf{y})\)</span>,
-averaged over the conditional probabilities of inclusion, which has a
-smaller Monte Carlo error than the proportion of draws with <span class="math inline">\(\omega_\theta=1\)</span>.</p>
+precision. Each of <span class="math inline">\theta\in\{\alpha,\gamma_2,\dots,\gamma_B,\delta\}</span>
+therefore has a spike-and-slab prior (George and McCulloch, 1993): <span class="math display">\theta = 0 \ \text{ if } \omega_\theta = 0, \qquad
+\theta \mid \omega_\theta = 1 \sim \mathcal{N}(0,\sigma^2_\theta),
+\qquad \omega_\theta \sim \text{Bernoulli}(p_\theta),</span> with <span class="math inline">p_\theta = 0.1</span> and <span class="math inline">\sigma^2_\theta = 1</span> by default. Each effect
+is a priori probably absent, and it enters the model only when the data
+ask for it. The output reports each effect’s posterior mean and its
+posterior inclusion probability <span class="math inline">P(\omega_\theta = 1\mid \mathbf{y})</span>, averaged
+over the conditional probabilities of inclusion, which has a smaller
+Monte Carlo error than the proportion of draws with <span class="math inline">\omega_\theta=1</span>.</p>
 </div>
 <div class="section level3">
 <h3 id="errors-that-remember-yesterday">2.2 Errors that remember yesterday<a class="anchor" aria-label="anchor" href="#errors-that-remember-yesterday"></a>
 </h3>
 <p>A patient who feels poorly today is likely to feel poorly tomorrow.
-The errors are either independent, <span class="math inline">\(\varepsilon_{ik}\sim\mathcal{N}(0,\sigma^2)\)</span>,
+The errors are either independent, <span class="math inline">\varepsilon_{ik}\sim\mathcal{N}(0,\sigma^2)</span>,
 or follow a stationary first-order autoregressive process within each
-treatment period, <span class="math display">\[\varepsilon_{ik} =
+treatment period, <span class="math display">\varepsilon_{ik} =
 \rho\,\varepsilon_{i,k-1} + u_{ik}, \qquad
-u_{ik}\sim\mathcal{N}(0,\sigma^2),\]</span> restarted at the start of
+u_{ik}\sim\mathcal{N}(0,\sigma^2),</span> restarted at the start of
 every period, where the first error of a period has the stationary
-variance <span class="math inline">\(\sigma^2/(1-\rho^2)\)</span>. The
+variance <span class="math inline">\sigma^2/(1-\rho^2)</span>. The
 likelihood is evaluated exactly by the transformation of Prais and
-Winsten (1954): within a period with outcomes <span class="math inline">\(y_1,\dots,y_n\)</span>, replace <span class="math inline">\(y_1\)</span> by <span class="math inline">\(\sqrt{1-\rho^2}\,y_1\)</span> and <span class="math inline">\(y_k\)</span> by <span class="math inline">\(y_k-\rho\,y_{k-1}\)</span> for <span class="math inline">\(k\ge2\)</span>, and transform every column of the
-design in the same way. The transformed errors are independent <span class="math inline">\(\mathcal{N}(0,\sigma^2)\)</span>, so the
-likelihood is that of an ordinary normal regression on the transformed
-variables, multiplied by <span class="math inline">\((1-\rho^2)^{1/2}\)</span> for each period. Every
-update of the model with independent errors therefore applies unchanged
-to the transformed data, and only <span class="math inline">\(\rho\)</span> needs a step of its own. The priors
-are <span class="math inline">\(p(\sigma^2)\propto 1/\sigma^2\)</span>
-and <span class="math inline">\(\rho\sim\mathrm{Uniform}(-1,1)\)</span>.</p>
+Winsten (1954): within a period with outcomes <span class="math inline">y_1,\dots,y_n</span>, replace <span class="math inline">y_1</span> by <span class="math inline">\sqrt{1-\rho^2}\,y_1</span> and <span class="math inline">y_k</span> by <span class="math inline">y_k-\rho\,y_{k-1}</span> for <span class="math inline">k\ge2</span>, and transform every column of the
+design in the same way. The transformed errors are independent <span class="math inline">\mathcal{N}(0,\sigma^2)</span>, so the likelihood is
+that of an ordinary normal regression on the transformed variables,
+multiplied by <span class="math inline">(1-\rho^2)^{1/2}</span> for each
+period. Every update of the model with independent errors therefore
+applies unchanged to the transformed data, and only <span class="math inline">\rho</span> needs a step of its own. The priors are
+<span class="math inline">p(\sigma^2)\propto 1/\sigma^2</span> and <span class="math inline">\rho\sim\mathrm{Uniform}(-1,1)</span>.</p>
 <p>Modelling the autocorrelation is the default
 (<code>ar1 = TRUE</code>). Positive autocorrelation makes consecutive
 outcomes partly redundant, so a model that ignores it treats the data as
 more informative than they are and gives intervals that are too narrow;
 when there is no autocorrelation, modelling it costs little (Al-Mamun
 and Chapple, 2026). In <code>nof1_example</code>, where the true value
-is 0.4, the posterior mean of <span class="math inline">\(\rho\)</span>
-is 0.39 to 0.41 in every model.</p>
+is 0.4, the posterior mean of <span class="math inline">\rho</span> is
+0.39 to 0.41 in every model.</p>
 <p>The models of the package differ only in the prior they place on the
-patient means <span class="math inline">\(\mu_i\)</span> and the
-treatment effects <span class="math inline">\(\beta_i\)</span>. The rest
-of this guide is about that prior. It is described for <span class="math inline">\(\boldsymbol\beta\)</span>; the same prior, with
-its own parameters, is placed on <span class="math inline">\(\boldsymbol\mu\)</span>.</p>
+patient means <span class="math inline">\mu_i</span> and the treatment
+effects <span class="math inline">\beta_i</span>. The rest of this guide
+is about that prior. It is described for <span class="math inline">\boldsymbol\beta</span>; the same prior, with its
+own parameters, is placed on <span class="math inline">\boldsymbol\mu</span>.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:global">3 Global borrowing: the hierarchical model<a class="anchor" aria-label="anchor" href="#sec:global"></a>
+<h2 id="sec-global">3 Global borrowing: the hierarchical model<a class="anchor" aria-label="anchor" href="#sec-global"></a>
 </h2>
 <div class="section level3">
 <h3 id="three-ways-to-estimate-a-patients-effect">3.1 Three ways to estimate a patient’s effect<a class="anchor" aria-label="anchor" href="#three-ways-to-estimate-a-patients-effect"></a>
 </h3>
 <p>There are two extreme ways to estimate the effects. <em>No
-pooling</em> estimates each <span class="math inline">\(\beta_i\)</span>
-from patient <span class="math inline">\(i\)</span>’s data alone; the
+pooling</em> estimates each <span class="math inline">\beta_i</span>
+from patient <span class="math inline">i</span>’s data alone; the
 estimates are unbiased but noisy, and in <code>nof1_example</code> each
 patient’s 95% interval is about 1.6 units wide. <em>Complete
 pooling</em> gives all patients the same effect; its single estimate is
 precise but wrong for every patient who differs from the others.</p>
-<p><em>Partial pooling</em> lies between them. Suppose patient <span class="math inline">\(i\)</span>’s data give a separate estimate <span class="math inline">\(\hat\beta_i\)</span> with standard error <span class="math inline">\(s_i\)</span>, and the effects themselves vary
-around a population mean, <span class="math inline">\(\beta_i\sim\mathcal{N}(\tilde\beta,\sigma^2_\beta)\)</span>.
-Given <span class="math inline">\(\tilde\beta\)</span> and <span class="math inline">\(\sigma_\beta\)</span>, the posterior mean of <span class="math inline">\(\beta_i\)</span> is a weighted average of the
+<p><em>Partial pooling</em> lies between them. Suppose patient <span class="math inline">i</span>’s data give a separate estimate <span class="math inline">\hat\beta_i</span> with standard error <span class="math inline">s_i</span>, and the effects themselves vary around a
+population mean, <span class="math inline">\beta_i\sim\mathcal{N}(\tilde\beta,\sigma^2_\beta)</span>.
+Given <span class="math inline">\tilde\beta</span> and <span class="math inline">\sigma_\beta</span>, the posterior mean of <span class="math inline">\beta_i</span> is a weighted average of the
 patient’s own estimate and the population mean,</p>
-<p><span class="math display">\[E(\beta_i \mid \hat\beta_i, \tilde\beta,
+<p><span class="math display">E(\beta_i \mid \hat\beta_i, \tilde\beta,
 \sigma_\beta) = w_i\,\hat\beta_i + (1-w_i)\,\tilde\beta, \qquad w_i =
 \frac{\sigma^2_\beta}{\sigma^2_\beta + s_i^2},
-\tag{2}\]</span></p>
-<p>with posterior variance <span class="math inline">\(w_i
-s_i^2\)</span>, smaller than <span class="math inline">\(s_i^2\)</span>.
-When the effects barely differ (<span class="math inline">\(\sigma_\beta
-\ll s_i\)</span>), <span class="math inline">\(w_i\)</span> is near 0
-and every estimate is pulled to the mean; when they differ greatly
-(<span class="math inline">\(\sigma_\beta \gg s_i\)</span>), <span class="math inline">\(w_i\)</span> is near 1 and each patient stands
-alone. The amount of borrowing is learned from the data through <span class="math inline">\(\sigma_\beta\)</span>.</p>
+\tag{2}</span></p>
+<p>with posterior variance <span class="math inline">w_i s_i^2</span>,
+smaller than <span class="math inline">s_i^2</span>. When the effects
+barely differ (<span class="math inline">\sigma_\beta \ll s_i</span>),
+<span class="math inline">w_i</span> is near 0 and every estimate is
+pulled to the mean; when they differ greatly (<span class="math inline">\sigma_\beta \gg s_i</span>), <span class="math inline">w_i</span> is near 1 and each patient stands alone.
+The amount of borrowing is learned from the data through <span class="math inline">\sigma_\beta</span>.</p>
 </div>
 <div class="section level3">
 <h3 id="the-hierarchical-model">3.2 The hierarchical model<a class="anchor" aria-label="anchor" href="#the-hierarchical-model"></a>
 </h3>
 <p>The hierarchical model puts this idea into a full Bayesian model:</p>
-<p><span class="math display">\[\begin{gathered}\mu_i\sim\mathcal{N}(\tilde\mu,\sigma^2_\mu),\qquad
+<p><span class="math display">\begin{gathered}\mu_i\sim\mathcal{N}(\tilde\mu,\sigma^2_\mu),\qquad
 \beta_i\sim\mathcal{N}(\tilde\beta,\sigma^2_\beta),\qquad
 p(\tilde\mu)\propto p(\tilde\beta)\propto 1,\\
 \sigma_\mu\sim\mathrm{HC}(0,A_\mu),\qquad
 \sigma_\beta\sim\mathrm{HC}(0,A_\beta).\end{gathered}
-\tag{3}\]</span></p>
-<p>The half-Cauchy prior <span class="math inline">\(\mathrm{HC}(0,A)\)</span> on a between-patient
-standard deviation is weakly informative: it has its median at <span class="math inline">\(A\)</span> and a heavy tail, so it neither forces
-the effects together nor keeps them apart (Gelman, 2006; Polson and
-Scott, 2012). The defaults are <span class="math inline">\(A_\mu=5\)</span> and <span class="math inline">\(A_\beta=1\)</span>, in the units of the outcome;
+\tag{3}</span></p>
+<p>The half-Cauchy prior <span class="math inline">\mathrm{HC}(0,A)</span> on a between-patient
+standard deviation is weakly informative: it has its median at <span class="math inline">A</span> and a heavy tail, so it neither forces the
+effects together nor keeps them apart (Gelman, 2006; Polson and Scott,
+2012). The defaults are <span class="math inline">A_\mu=5</span> and
+<span class="math inline">A_\beta=1</span>, in the units of the outcome;
 for an outcome on a very different scale, rescale the outcome or change
 <code>A_mu</code> and <code>A_beta</code>. The model is fitted by
 <code>nof1_fit(data, model = "hierarchical")</code>.</p>
@@ -326,28 +316,28 @@ the same mean, and one standard deviation decides how hard. In
 <code>nof1_example</code>, eight patients have no effect and two have an
 effect of 1.5. The ten true effects have mean 0.3 and standard deviation
 0.6, and the hierarchical model recovers exactly this picture: the
-posterior mean of <span class="math inline">\(\tilde\beta\)</span> is
-0.34 and the posterior median of <span class="math inline">\(\sigma_\beta\)</span> is 0.65 (95% interval 0.26
-to 1.26). The model then treats the ten effects as draws from one normal
+posterior mean of <span class="math inline">\tilde\beta</span> is 0.34
+and the posterior median of <span class="math inline">\sigma_\beta</span> is 0.65 (95% interval 0.26 to
+1.26). The model then treats the ten effects as draws from one normal
 distribution with these values. The two responders, whose no-pooling
 estimates are 1.73 and 1.72, are pulled down to 1.31 and 1.27, below
 their true effect, and the null patients are pulled toward 0.34. With
-<span class="math inline">\(s_3=0.40\)</span> and <span class="math inline">\(\sigma_\beta=0.65\)</span>, equation (2) gives
-patient 3 a weight of 0.73 on its own estimate, which reproduces the
-shrinkage of the full model to within 0.04. The model did what it was
-built to do; the error lies in the assumption that all effects come from
-one normal distribution. A single <span class="math inline">\(\sigma_\beta\)</span> is inflated by the
-responders, so the similar patients are pooled too little, yet it stays
-small enough to pull the responders toward the majority. N-of-1 trials
-are often run precisely to find such patients (Punja et al., 2016).</p>
+<span class="math inline">s_3=0.40</span> and <span class="math inline">\sigma_\beta=0.65</span>, equation (2) gives patient
+3 a weight of 0.73 on its own estimate, which reproduces the shrinkage
+of the full model to within 0.04. The model did what it was built to do;
+the error lies in the assumption that all effects come from one normal
+distribution. A single <span class="math inline">\sigma_\beta</span> is
+inflated by the responders, so the similar patients are pooled too
+little, yet it stays small enough to pull the responders toward the
+majority. N-of-1 trials are often run precisely to find such patients
+(Punja et al., 2016).</p>
 </div>
 <div class="section level3">
 <h3 id="a-reference-with-no-pooling">3.4 A reference with no pooling<a class="anchor" aria-label="anchor" href="#a-reference-with-no-pooling"></a>
 </h3>
-<p>Fixing <span class="math inline">\(\sigma^2_\mu=\sigma^2_\beta=25\)</span> in
-model (3) makes the weight <span class="math inline">\(w_i\)</span>
-in (2) about <span class="math inline">\(0.99\)</span> for every patient
-of <code>nof1_example</code>, so each <span class="math inline">\(\beta_i\)</span> is estimated almost entirely from
+<p>Fixing <span class="math inline">\sigma^2_\mu=\sigma^2_\beta=25</span> in model (3)
+makes the weight <span class="math inline">w_i</span> in (2) about <span class="math inline">0.99</span> for every patient of
+<code>nof1_example</code>, so each <span class="math inline">\beta_i</span> is estimated almost entirely from
 that patient’s data. The package fits this <em>no-pooling reference</em>
 with <code>model = "no_pooling"</code>. It is useful for showing how
 much the other models borrow, but it is not a fair competitor: a
@@ -356,23 +346,24 @@ variance (Al-Mamun and Chapple, 2026).</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:clust">4 Local borrowing: the home–host clustering model<a class="anchor" aria-label="anchor" href="#sec:clust"></a>
+<h2 id="sec-clust">4 Local borrowing: the home–host clustering model<a class="anchor" aria-label="anchor" href="#sec-clust"></a>
 </h2>
 <div class="section level3">
 <h3 id="homes-and-guests">4.1 Homes and guests<a class="anchor" aria-label="anchor" href="#homes-and-guests"></a>
 </h3>
 <p>The clustering model lets patients with similar effects share one
-value. Each patient has an indicator <span class="math inline">\(\zeta_i\in\{1,\dots,N\}\)</span>. If <span class="math inline">\(\zeta_i=i\)</span>, patient <span class="math inline">\(i\)</span> is a <em>home</em> and has its own
-value, <span class="math inline">\(\beta_i=b_i\)</span>. If <span class="math inline">\(\zeta_i=j\neq i\)</span>, patient <span class="math inline">\(i\)</span> is a <em>guest</em> of home <span class="math inline">\(j\)</span> and copies its value, <span class="math inline">\(\beta_i=b_j\)</span>. Only homes can host, so a
-guest’s host is always a home (<span class="math inline">\(\zeta_{\zeta_i}=\zeta_i\)</span>). A home and its
-guests form a cluster, and the number of homes, <span class="math inline">\(K\)</span>, is the number of clusters (Figure <a href="#fig:homehost">1</a>a).</p>
-<div class="float" id="fig:homehost">
+value. Each patient has an indicator <span class="math inline">\zeta_i\in\{1,\dots,N\}</span>. If <span class="math inline">\zeta_i=i</span>, patient <span class="math inline">i</span> is a <em>home</em> and has its own value,
+<span class="math inline">\beta_i=b_i</span>. If <span class="math inline">\zeta_i=j\neq i</span>, patient <span class="math inline">i</span> is a <em>guest</em> of home <span class="math inline">j</span> and copies its value, <span class="math inline">\beta_i=b_j</span>. Only homes can host, so a
+guest’s host is always a home (<span class="math inline">\zeta_{\zeta_i}=\zeta_i</span>). A home and its
+guests form a cluster, and the number of homes, <span class="math inline">K</span>, is the number of clusters (Figure <a href="#fig-homehost">1</a>a).</p>
+<div class="float" id="fig-homehost">
 <img src="figures/fig1_homehost.svg" style="width:100.0%" alt="Figure 1: The home–host clustering model. (a) A configuration of N=8 patients: homes (filled) have their own values b_h, drawn from the base distribution \mathcal{N}(m,\tau^2); guests (open) copy the value of their home. With K=4 homes and N-K=4 guests, the configuration has prior weight r^{4}. (b) The four moves that the sampler proposes for one patient, each shown as the state before and after. A cluster move of a home without guests is undone by a return home, a cluster move of a home with guests by a split, and a switch by a switch."><div class="figcaption">Figure 1: The home–host clustering model. (a) A
-configuration of <span class="math inline">\(N=8\)</span> patients:
-homes (filled) have their own values <span class="math inline">\(b_h\)</span>, drawn from the base distribution
-<span class="math inline">\(\mathcal{N}(m,\tau^2)\)</span>; guests
-(open) copy the value of their home. With <span class="math inline">\(K=4\)</span> homes and <span class="math inline">\(N-K=4\)</span> guests, the configuration has prior
-weight <span class="math inline">\(r^{4}\)</span>. (b) The four moves
+configuration of <span class="math inline">N=8</span> patients: homes
+(filled) have their own values <span class="math inline">b_h</span>,
+drawn from the base distribution <span class="math inline">\mathcal{N}(m,\tau^2)</span>; guests (open) copy the
+value of their home. With <span class="math inline">K=4</span> homes and
+<span class="math inline">N-K=4</span> guests, the configuration has
+prior weight <span class="math inline">r^{4}</span>. (b) The four moves
 that the sampler proposes for one patient, each shown as the state
 before and after. A cluster move of a home without guests is undone by a
 return home, a cluster move of a home with guests by a split, and a
@@ -383,49 +374,48 @@ switch by a switch.</div>
 <h3 id="the-prior">4.2 The prior<a class="anchor" aria-label="anchor" href="#the-prior"></a>
 </h3>
 <p>The prior on the indicators and the home values is</p>
-<p><span class="math display">\[\begin{gathered}p(\boldsymbol\zeta)\propto
+<p><span class="math display">\begin{gathered}p(\boldsymbol\zeta)\propto
 r^{\,N-K},\qquad r=\frac{p_c}{1-p_c},\\
 b_h\mid m,\tau \overset{\text{iid}}{\sim}\mathcal{N}(m,\tau^2)\ \
 (h:\zeta_h=h),\qquad p(m)\propto1,\qquad
 \tau\sim\mathrm{HC}(0,A_\tau),\end{gathered}
-\tag{4}\]</span></p>
-<p>with <span class="math inline">\(A_\tau=5\)</span> for <span class="math inline">\(\boldsymbol\mu\)</span> and <span class="math inline">\(1\)</span> for <span class="math inline">\(\boldsymbol\beta\)</span> by default. Every guest
-multiplies the prior weight of a configuration by <span class="math inline">\(r\)</span> relative to staying home. Compare a
-patient that is a home without guests with the same patient as a guest
-of a given home: the second configuration has one guest more and one
-home fewer, so its weight is <span class="math inline">\(r\)</span>
-times the first, and among these two possibilities the patient joins the
-host with prior probability <span class="math inline">\(r/(1+r)=p_c\)</span>. This is the meaning of the
-clustering probability: the conditional prior probability of joining a
-given host rather than staying home.</p>
+\tag{4}</span></p>
+<p>with <span class="math inline">A_\tau=5</span> for <span class="math inline">\boldsymbol\mu</span> and <span class="math inline">1</span> for <span class="math inline">\boldsymbol\beta</span> by default. Every guest
+multiplies the prior weight of a configuration by <span class="math inline">r</span> relative to staying home. Compare a patient
+that is a home without guests with the same patient as a guest of a
+given home: the second configuration has one guest more and one home
+fewer, so its weight is <span class="math inline">r</span> times the
+first, and among these two possibilities the patient joins the host with
+prior probability <span class="math inline">r/(1+r)=p_c</span>. This is
+the meaning of the clustering probability: the conditional prior
+probability of joining a given host rather than staying home.</p>
 </div>
 <div class="section level3">
 <h3 id="why-the-base-distribution-must-be-proper">4.3 Why the base distribution must be proper<a class="anchor" aria-label="anchor" href="#why-the-base-distribution-must-be-proper"></a>
 </h3>
-<p>The normal base distribution <span class="math inline">\(\mathcal{N}(m,\tau^2)\)</span> of the home values,
-with <span class="math inline">\(\tau\)</span> estimated, has three
+<p>The normal base distribution <span class="math inline">\mathcal{N}(m,\tau^2)</span> of the home values,
+with <span class="math inline">\tau</span> estimated, has three
 roles.</p>
 <ol style="list-style-type: decimal">
 <li><p>The moves of the sampler create and remove home values. Their
 acceptance probabilities contain the prior density of the value created
 or removed, which a flat improper prior would leave undefined.</p></li>
-<li><p>The home values are shrunk toward <span class="math inline">\(m\)</span>, exactly as the <span class="math inline">\(\beta_i\)</span> are shrunk toward <span class="math inline">\(\tilde\beta\)</span> in the hierarchical model.
+<li><p>The home values are shrunk toward <span class="math inline">m</span>, exactly as the <span class="math inline">\beta_i</span> are shrunk toward <span class="math inline">\tilde\beta</span> in the hierarchical model.
 Patients therefore borrow exactly within a cluster and partially across
 clusters.</p></li>
-<li><p>If every patient is a home (<span class="math inline">\(K=N\)</span>), model (4) <em>is</em> the
-hierarchical model (3), priors included, with <span class="math inline">\(m=\tilde\beta\)</span> and <span class="math inline">\(\tau=\sigma_\beta\)</span>. This configuration has
-weight <span class="math inline">\(r^0=1\)</span>, the <span class="math inline">\(N(N-1)\)</span> configurations with one guest have
-weight <span class="math inline">\(r\)</span>, and all others weight
-<span class="math inline">\(r^{N-K}\)</span> with <span class="math inline">\(N-K\ge2\)</span>, so <span class="math display">\[P(K=N) = \bigl\{1+N(N-1)\,r+O(r^2)\bigr\}^{-1}
-\;\to\; 1 \quad\text{as } p_c\to0 .\]</span> The hierarchical model is
-the case <span class="math inline">\(p_c=0\)</span>. With a flat base
-distribution this limit would instead be the no-pooling model.</p></li>
+<li><p>If every patient is a home (<span class="math inline">K=N</span>), model (4) <em>is</em> the hierarchical
+model (3), priors included, with <span class="math inline">m=\tilde\beta</span> and <span class="math inline">\tau=\sigma_\beta</span>. This configuration has
+weight <span class="math inline">r^0=1</span>, the <span class="math inline">N(N-1)</span> configurations with one guest have
+weight <span class="math inline">r</span>, and all others weight <span class="math inline">r^{N-K}</span> with <span class="math inline">N-K\ge2</span>, so <span class="math display">P(K=N)
+= \bigl\{1+N(N-1)\,r+O(r^2)\bigr\}^{-1} \;\to\; 1 \quad\text{as }
+p_c\to0 .</span> The hierarchical model is the case <span class="math inline">p_c=0</span>. With a flat base distribution this
+limit would instead be the no-pooling model.</p></li>
 </ol>
-<p>At the other end, by Proposition 1 below, <span class="math display">\[P(K=1) =
+<p>At the other end, by Proposition 1 below, <span class="math display">P(K=1) =
 \bigl\{1+(N-1)\,2^{N-3}/r+O(r^{-2})\bigr\}^{-1} \;\to\; 1 \quad\text{as
-} p_c\to1,\]</span> and all patients share one value: complete pooling.
-A single number thus moves the model from global borrowing (<span class="math inline">\(p_c=0\)</span>) to complete pooling (<span class="math inline">\(p_c=1\)</span>), and <code>clust_prob = 0</code>
-and <code>clust_prob = 1</code> fit the two extreme models.</p>
+} p_c\to1,</span> and all patients share one value: complete pooling. A
+single number thus moves the model from global borrowing (<span class="math inline">p_c=0</span>) to complete pooling (<span class="math inline">p_c=1</span>), and <code>clust_prob = 0</code> and
+<code>clust_prob = 1</code> fit the two extreme models.</p>
 </div>
 <div class="section level3">
 <h3 id="the-prior-on-partitions">4.4 The prior on partitions<a class="anchor" aria-label="anchor" href="#the-prior-on-partitions"></a>
@@ -434,172 +424,160 @@ and <code>clust_prob = 1</code> fit the two extreme models.</p>
 and the prior (4) induces a prior on partitions with a simple closed
 form.</p>
 <p><strong>Proposition 1 (Induced prior on partitions).</strong> Let
-<span class="math inline">\(\mathcal C=\{C_1,\dots,C_K\}\)</span> be the
-partition of <span class="math inline">\(\{1,\dots,N\}\)</span> induced
-by <span class="math inline">\(\boldsymbol\zeta\)</span>, with cluster
-sizes <span class="math inline">\(n_1,\dots,n_K\)</span>. Under <span class="math inline">\(p(\boldsymbol\zeta)\propto r^{N-K}\)</span>, <span class="math display">\[p(\mathcal C)\propto r^{\,N-K}\prod_{k=1}^{K}
-n_k,
+<span class="math inline">\mathcal C=\{C_1,\dots,C_K\}</span> be the
+partition of <span class="math inline">\{1,\dots,N\}</span> induced by
+<span class="math inline">\boldsymbol\zeta</span>, with cluster sizes
+<span class="math inline">n_1,\dots,n_K</span>. Under <span class="math inline">p(\boldsymbol\zeta)\propto r^{N-K}</span>, <span class="math display">p(\mathcal C)\propto r^{\,N-K}\prod_{k=1}^{K} n_k,
 \qquad
-p(K)\propto \binom{N}{K}K^{\,N-K} r^{\,N-K}.\]</span></p>
-<p><em>Proof.</em> A partition with cluster sizes <span class="math inline">\(n_k\)</span> arises from <span class="math inline">\(\prod_k n_k\)</span> indicator vectors (one choice
-of home in each cluster), all with weight <span class="math inline">\(r^{N-K}\)</span>. An indicator vector with <span class="math inline">\(K\)</span> homes is determined by choosing the
-homes (<span class="math inline">\(\binom{N}{K}\)</span> ways) and
-assigning each of the <span class="math inline">\(N-K\)</span> guests to
-one of them (<span class="math inline">\(K^{N-K}\)</span> ways). <span class="math inline">\(\square\)</span></p>
+p(K)\propto \binom{N}{K}K^{\,N-K} r^{\,N-K}.</span></p>
+<p><em>Proof.</em> A partition with cluster sizes <span class="math inline">n_k</span> arises from <span class="math inline">\prod_k n_k</span> indicator vectors (one choice of
+home in each cluster), all with weight <span class="math inline">r^{N-K}</span>. An indicator vector with <span class="math inline">K</span> homes is determined by choosing the homes
+(<span class="math inline">\binom{N}{K}</span> ways) and assigning each
+of the <span class="math inline">N-K</span> guests to one of them (<span class="math inline">K^{N-K}</span> ways). <span class="math inline">\square</span></p>
 <p>Two consequences matter in practice.</p>
-<p><em>The prior favours many clusters.</em> For <span class="math inline">\(N=10\)</span> patients, the prior mean of <span class="math inline">\(K\)</span> is 6.9, 5.3, 4.5 and 3.0 for <span class="math inline">\(p_c=0.1\)</span>, 0.3, 0.5 and 0.9, and the prior
-probability of a single cluster is at most 0.002 (Figure <a href="#fig:prior">2</a>a). For <span class="math inline">\(p_c=0.3\)</span>, the prior mean is 9.2 with <span class="math inline">\(N=20\)</span> and 15.4 with <span class="math inline">\(N=38\)</span>. <code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code>
-computes these distributions. A large <span class="math inline">\(K\)</span> does not mean little borrowing,
-however: when <span class="math inline">\(\tau\)</span> is small, the
-home values are pulled together as well.</p>
+<p><em>The prior favours many clusters.</em> For <span class="math inline">N=10</span> patients, the prior mean of <span class="math inline">K</span> is 6.9, 5.3, 4.5 and 3.0 for <span class="math inline">p_c=0.1</span>, 0.3, 0.5 and 0.9, and the prior
+probability of a single cluster is at most 0.002 (Figure <a href="#fig-prior">2</a>a). For <span class="math inline">p_c=0.3</span>,
+the prior mean is 9.2 with <span class="math inline">N=20</span> and
+15.4 with <span class="math inline">N=38</span>.
+<code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code> computes these distributions. A large
+<span class="math inline">K</span> does not mean little borrowing,
+however: when <span class="math inline">\tau</span> is small, the home
+values are pulled together as well.</p>
 <p><em>The prior favours clusters of similar size.</em> For a given
-<span class="math inline">\(K\)</span>, the factor <span class="math inline">\(\prod_k n_k\)</span> is largest when the sizes are
-equal. With <span class="math inline">\(N=10\)</span> and <span class="math inline">\(K=3\)</span>, a partition with sizes <span class="math inline">\((4,3,3)\)</span> has <span class="math inline">\(36/8=4.5\)</span> times the prior weight of one
-with sizes <span class="math inline">\((8,1,1)\)</span>.</p>
-<p>Because <span class="math inline">\(r^{N-K}=\prod_k
-r^{\,n_k-1}\)</span>, the prior is a product partition model (Hartigan,
-1990; Quintana and Iglesias, 2003) with cohesion <span class="math inline">\(c(n)=n\,r^{\,n-1}\)</span> for a cluster of size
-<span class="math inline">\(n\)</span>. The partition prior of a
-Dirichlet-process (DP) mixture belongs to the same family, with cohesion
-<span class="math inline">\(\kappa\,(n-1)!\)</span>, which grows much
-faster with <span class="math inline">\(n\)</span>: the DP favours one
-large cluster and many small ones. In the comparison above, the DP gives
-the partition with sizes <span class="math inline">\((8,1,1)\)</span>
-<span class="math inline">\(7!/(3!\,2!\,2!)=210\)</span> times the
-weight of the one with sizes <span class="math inline">\((4,3,3)\)</span>. Figure <a href="#fig:prior">2</a>b shows the consequence. With the concentration
-<span class="math inline">\(\kappa=3.93\)</span>, the DP has the same
-prior mean number of clusters as the home–host prior with <span class="math inline">\(p_c=0.3\)</span> (5.3 for <span class="math inline">\(N=10\)</span>), but its largest cluster has six or
+<span class="math inline">K</span>, the factor <span class="math inline">\prod_k n_k</span> is largest when the sizes are
+equal. With <span class="math inline">N=10</span> and <span class="math inline">K=3</span>, a partition with sizes <span class="math inline">(4,3,3)</span> has <span class="math inline">36/8=4.5</span> times the prior weight of one with
+sizes <span class="math inline">(8,1,1)</span>.</p>
+<p>Because <span class="math inline">r^{N-K}=\prod_k r^{\,n_k-1}</span>,
+the prior is a product partition model (Hartigan, 1990; Quintana and
+Iglesias, 2003) with cohesion <span class="math inline">c(n)=n\,r^{\,n-1}</span> for a cluster of size <span class="math inline">n</span>. The partition prior of a Dirichlet-process
+(DP) mixture belongs to the same family, with cohesion <span class="math inline">\kappa\,(n-1)!</span>, which grows much faster with
+<span class="math inline">n</span>: the DP favours one large cluster and
+many small ones. In the comparison above, the DP gives the partition
+with sizes <span class="math inline">(8,1,1)</span> <span class="math inline">7!/(3!\,2!\,2!)=210</span> times the weight of the
+one with sizes <span class="math inline">(4,3,3)</span>. Figure <a href="#fig-prior">2</a>b shows the consequence. With the concentration
+<span class="math inline">\kappa=3.93</span>, the DP has the same prior
+mean number of clusters as the home–host prior with <span class="math inline">p_c=0.3</span> (5.3 for <span class="math inline">N=10</span>), but its largest cluster has six or
 more patients with prior probability 0.15, against 0.007 under the
 home–host prior, and it expects 3.0 single-patient clusters, against
 2.2. The indicators also resemble the customer links of the
 distance-dependent Chinese restaurant process (Blei and Frazier, 2011),
 except that only homes can host, so every cluster has exactly one
 home.</p>
-<div class="float" id="fig:prior">
+<div class="float" id="fig-prior">
 <img src="figures/fig2_prior.svg" style="width:100.0%" alt="Figure 2: Prior distributions induced on partitions of N=10 patients. (a) Number of clusters K under the home–host prior for four values of p_c; the prior means are 6.9, 5.3, 4.5 and 3.0. (b) Size of the largest cluster under the home–host prior with p_c=0.3 and under a Dirichlet-process prior with \kappa=3.93, chosen so that both have prior mean K=5.3; computed exactly from the 115,975 partitions of 10 patients."><div class="figcaption">Figure 2: Prior distributions induced on
-partitions of <span class="math inline">\(N=10\)</span> patients. (a)
-Number of clusters <span class="math inline">\(K\)</span> under the
-home–host prior for four values of <span class="math inline">\(p_c\)</span>; the prior means are 6.9, 5.3, 4.5
-and 3.0. (b) Size of the largest cluster under the home–host prior with
-<span class="math inline">\(p_c=0.3\)</span> and under a
-Dirichlet-process prior with <span class="math inline">\(\kappa=3.93\)</span>, chosen so that both have
-prior mean <span class="math inline">\(K=5.3\)</span>; computed exactly
-from the 115,975 partitions of 10 patients.</div>
+partitions of <span class="math inline">N=10</span> patients. (a) Number
+of clusters <span class="math inline">K</span> under the home–host prior
+for four values of <span class="math inline">p_c</span>; the prior means
+are 6.9, 5.3, 4.5 and 3.0. (b) Size of the largest cluster under the
+home–host prior with <span class="math inline">p_c=0.3</span> and under
+a Dirichlet-process prior with <span class="math inline">\kappa=3.93</span>, chosen so that both have prior
+mean <span class="math inline">K=5.3</span>; computed exactly from the
+115,975 partitions of 10 patients.</div>
 </div>
-<p>The baselines <span class="math inline">\(\boldsymbol\mu\)</span> and
-the effects <span class="math inline">\(\boldsymbol\beta\)</span> are
-clustered separately, each with its own indicators, base distribution
-and clustering probability, so that patients can share a baseline
-without sharing an effect. The model is fitted by
+<p>The baselines <span class="math inline">\boldsymbol\mu</span> and the
+effects <span class="math inline">\boldsymbol\beta</span> are clustered
+separately, each with its own indicators, base distribution and
+clustering probability, so that patients can share a baseline without
+sharing an effect. The model is fitted by
 <code>nof1_fit(data, model = "clustering")</code>.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:pc">5 Learning how much to cluster: estimating <span class="math inline">\(p_c\)</span><a class="anchor" aria-label="anchor" href="#sec:pc"></a>
+<h2 id="sec-pc">5 Learning how much to cluster: estimating the clustering
+probability<a class="anchor" aria-label="anchor" href="#sec-pc"></a>
 </h2>
 <p>Proposition 1 also gives the normalizing constant of the prior.
-Summing the weights over <span class="math inline">\(K\)</span>,</p>
-<p><span class="math display">\[p(\boldsymbol\zeta\mid
+Summing the weights over <span class="math inline">K</span>,</p>
+<p><span class="math display">p(\boldsymbol\zeta\mid
 p_c)=\frac{r^{\,N-K}}{Z(r)},\qquad
 Z(r)=\sum_{K=1}^{N}\binom{N}{K}K^{\,N-K}r^{\,N-K},
-\tag{5}\]</span></p>
-<p>a polynomial of degree <span class="math inline">\(N-1\)</span> in
-<span class="math inline">\(r\)</span>. With a prior <span class="math inline">\(p_c\sim\mathrm{Beta}(a,b)\)</span>, the full
-conditional distribution of <span class="math inline">\(p_c\)</span>,</p>
-<p><span class="math display">\[p(p_c\mid\boldsymbol\zeta)\;\propto\;
+\tag{5}</span></p>
+<p>a polynomial of degree <span class="math inline">N-1</span> in <span class="math inline">r</span>. With a prior <span class="math inline">p_c\sim\mathrm{Beta}(a,b)</span>, the full
+conditional distribution of <span class="math inline">p_c</span>,</p>
+<p><span class="math display">p(p_c\mid\boldsymbol\zeta)\;\propto\;
 p_c^{\,a-1}(1-p_c)^{b-1}\,\frac{r^{\,N-K}}{Z(r)},
-\tag{6}\]</span></p>
-<p>depends on the indicators only through <span class="math inline">\(K\)</span>. The sampler updates <span class="math inline">\(p_c\)</span> after the clustering moves of each
-iteration by a random-walk Metropolis step on <span class="math inline">\(\mathrm{logit}(p_c)\)</span>, at a cost of order
-<span class="math inline">\(N\)</span>. The baselines and the effects
-have separate clustering probabilities, each with a <span class="math inline">\(\mathrm{Beta}(1,1)\)</span> prior by default
+\tag{6}</span></p>
+<p>depends on the indicators only through <span class="math inline">K</span>. The sampler updates <span class="math inline">p_c</span> after the clustering moves of each
+iteration by a random-walk Metropolis step on <span class="math inline">\mathrm{logit}(p_c)</span>, at a cost of order <span class="math inline">N</span>. The baselines and the effects have
+separate clustering probabilities, each with a <span class="math inline">\mathrm{Beta}(1,1)</span> prior by default
 (<code>pc_prior</code>), so the data decide how strongly each is
 clustered. This is the default of
 <code>nof1_fit(model = "clustering")</code>; a number, as in
-<code>clust_prob = 0.3</code>, fixes <span class="math inline">\(p_c\)</span> instead.</p>
-<p>How much the data say about <span class="math inline">\(p_c\)</span>
+<code>clust_prob = 0.3</code>, fixes <span class="math inline">p_c</span> instead.</p>
+<p>How much the data say about <span class="math inline">p_c</span>
 depends on how clearly the patients fall into groups. In
-<code>nof1_example</code>, the posterior mean of <span class="math inline">\(p_c\)</span> for the effects is 0.58 (95% interval
+<code>nof1_example</code>, the posterior mean of <span class="math inline">p_c</span> for the effects is 0.58 (95% interval
 0.07 to 0.98) and for the baselines 0.26 (0.04 to 0.62): the intervals
 are wide, as expected with ten patients, and the data favour more
 clustering of the effects than of the baselines. In the Raynaud data
-(Section <a href="#sec:raynaud">9</a>), where the effects barely differ,
-the posterior of <span class="math inline">\(p_c\)</span> for the
-effects is essentially its prior.</p>
+(Section <a href="#sec-raynaud">9</a>), where the effects barely differ,
+the posterior of <span class="math inline">p_c</span> for the effects is
+essentially its prior.</p>
 </div>
 <div class="section level2">
-<h2 id="sec:mcmc">6 Fitting the models: Markov chain Monte Carlo<a class="anchor" aria-label="anchor" href="#sec:mcmc"></a>
+<h2 id="sec-mcmc">6 Fitting the models: Markov chain Monte Carlo<a class="anchor" aria-label="anchor" href="#sec-mcmc"></a>
 </h2>
 <div class="section level3">
 <h3 id="one-iteration">6.1 One iteration<a class="anchor" aria-label="anchor" href="#one-iteration"></a>
 </h3>
-<p>Each iteration updates, in order, the nuisance effects, <span class="math inline">\(\sigma^2\)</span>, the parameters for <span class="math inline">\(\boldsymbol\mu\)</span>, those for <span class="math inline">\(\boldsymbol\beta\)</span>, and <span class="math inline">\(\rho\)</span>. Each nuisance effect is drawn
-together with its inclusion indicator by collapsed Gibbs sampling; the
-variances and the half-Cauchy scales by Gibbs steps, using the
-representation of a half-Cauchy prior as a scale mixture of
-inverse-gamma distributions (Makalic and Schmidt, 2016); and the
-hierarchical effects and the home values from their normal full
-conditional distributions. Only the clustering indicators, <span class="math inline">\(\rho\)</span> and, when it is estimated, <span class="math inline">\(p_c\)</span> require Metropolis–Hastings
-steps.</p>
+<p>Each iteration updates, in order, the nuisance effects, <span class="math inline">\sigma^2</span>, the parameters for <span class="math inline">\boldsymbol\mu</span>, those for <span class="math inline">\boldsymbol\beta</span>, and <span class="math inline">\rho</span>. Each nuisance effect is drawn together
+with its inclusion indicator by collapsed Gibbs sampling; the variances
+and the half-Cauchy scales by Gibbs steps, using the representation of a
+half-Cauchy prior as a scale mixture of inverse-gamma distributions
+(Makalic and Schmidt, 2016); and the hierarchical effects and the home
+values from their normal full conditional distributions. Only the
+clustering indicators, <span class="math inline">\rho</span> and, when
+it is estimated, <span class="math inline">p_c</span> require
+Metropolis–Hastings steps.</p>
 </div>
 <div class="section level3">
 <h3 id="the-clustering-moves">6.2 The clustering moves<a class="anchor" aria-label="anchor" href="#the-clustering-moves"></a>
 </h3>
-<p>Each iteration makes <span class="math inline">\(N\)</span>
-clustering moves. Each move picks a patient <span class="math inline">\(i\)</span> uniformly at random and proposes one of
-the four changes in Figure <a href="#fig:homehost">1</a>b.</p>
+<p>Each iteration makes <span class="math inline">N</span> clustering
+moves. Each move picks a patient <span class="math inline">i</span>
+uniformly at random and proposes one of the four changes in Figure <a href="#fig-homehost">1</a>b.</p>
 <ul>
-<li><p>If <span class="math inline">\(i\)</span> is a home, with or
-without guests, it proposes with probability <span class="math inline">\(1/2\)</span> each a <em>cluster move</em> or a
-<em>split</em>. In a cluster move (possible if <span class="math inline">\(K&gt;1\)</span>), another home <span class="math inline">\(j\)</span> is chosen uniformly, all members of
-<span class="math inline">\(i\)</span>’s cluster become guests of <span class="math inline">\(j\)</span>, and <span class="math inline">\(b_i\)</span> is removed. In a split (possible if
-<span class="math inline">\(i\)</span> has <span class="math inline">\(G\ge2\)</span> guests), a subset <span class="math inline">\(S\)</span> of the guests with <span class="math inline">\(|S|\ge2\)</span> is chosen uniformly among the
-<span class="math inline">\(2^G-G-1\)</span> such subsets, a new home
-<span class="math inline">\(h\in S\)</span> is chosen uniformly, and a
-value <span class="math inline">\(u\)</span> is drawn from the proposal
-<span class="math inline">\(q(\cdot\mid b_i)\)</span>; the patients in
-<span class="math inline">\(S\)</span> form a new cluster with <span class="math inline">\(b_h=u\)</span>.</p></li>
-<li><p>If <span class="math inline">\(i\)</span> is a guest of home
-<span class="math inline">\(h\)</span>, it proposes with probability
-<span class="math inline">\(1/2\)</span> each to <em>return home</em>
-(<span class="math inline">\(\zeta_i=i\)</span>, with a new value <span class="math inline">\(b_i=u\)</span> drawn from <span class="math inline">\(q(\cdot\mid b_h)\)</span>) or to <em>switch</em>
-to another home <span class="math inline">\(k\neq h\)</span>, chosen
+<li><p>If <span class="math inline">i</span> is a home, with or without
+guests, it proposes with probability <span class="math inline">1/2</span> each a <em>cluster move</em> or a
+<em>split</em>. In a cluster move (possible if <span class="math inline">K&gt;1</span>), another home <span class="math inline">j</span> is chosen uniformly, all members of <span class="math inline">i</span>’s cluster become guests of <span class="math inline">j</span>, and <span class="math inline">b_i</span>
+is removed. In a split (possible if <span class="math inline">i</span>
+has <span class="math inline">G\ge2</span> guests), a subset <span class="math inline">S</span> of the guests with <span class="math inline">|S|\ge2</span> is chosen uniformly among the <span class="math inline">2^G-G-1</span> such subsets, a new home <span class="math inline">h\in S</span> is chosen uniformly, and a value <span class="math inline">u</span> is drawn from the proposal <span class="math inline">q(\cdot\mid b_i)</span>; the patients in <span class="math inline">S</span> form a new cluster with <span class="math inline">b_h=u</span>.</p></li>
+<li><p>If <span class="math inline">i</span> is a guest of home <span class="math inline">h</span>, it proposes with probability <span class="math inline">1/2</span> each to <em>return home</em> (<span class="math inline">\zeta_i=i</span>, with a new value <span class="math inline">b_i=u</span> drawn from <span class="math inline">q(\cdot\mid b_h)</span>) or to <em>switch</em> to
+another home <span class="math inline">k\neq h</span>, chosen
 uniformly.</p></li>
 </ul>
-<p>A move that is not possible leaves the state unchanged. Write <span class="math inline">\(L_l(v)\)</span> for patient <span class="math inline">\(l\)</span>’s likelihood as a function of its
-value, <span class="math inline">\(g\)</span> for the <span class="math inline">\(\mathcal{N}(m,\tau^2)\)</span> density, <span class="math inline">\(q(\cdot\mid b)\)</span> for the <span class="math inline">\(\mathcal{N}(b,1)\)</span> proposal density of a
-new home value (its scale is set by <code>q_sd_beta</code> and
-<code>q_sd_mu</code>), <span class="math inline">\(C_i\)</span> for the
-cluster of a home <span class="math inline">\(i\)</span>, with <span class="math inline">\(n_i\)</span> patients, and <span class="math inline">\(K\)</span> for the number of homes before the
-move. The acceptance probabilities are <span class="math inline">\(\min(1,R)\)</span>, with</p>
-<p><span class="math display">\[R_{\text{cluster}} = r\prod_{l\in
+<p>A move that is not possible leaves the state unchanged. Write <span class="math inline">L_l(v)</span> for patient <span class="math inline">l</span>’s likelihood as a function of its value,
+<span class="math inline">g</span> for the <span class="math inline">\mathcal{N}(m,\tau^2)</span> density, <span class="math inline">q(\cdot\mid b)</span> for the <span class="math inline">\mathcal{N}(b,1)</span> proposal density of a new
+home value (its scale is set by <code>q_sd_beta</code> and
+<code>q_sd_mu</code>), <span class="math inline">C_i</span> for the
+cluster of a home <span class="math inline">i</span>, with <span class="math inline">n_i</span> patients, and <span class="math inline">K</span> for the number of homes before the move.
+The acceptance probabilities are <span class="math inline">\min(1,R)</span>, with</p>
+<p><span class="math display">R_{\text{cluster}} = r\prod_{l\in
 C_i}\frac{L_l(b_j)}{L_l(b_i)}\;\frac{(K-1)\,q(b_i\mid
-b_j)}{g(b_i)}\times\begin{cases}1, &amp; n_i=1,\\[2pt]
-\{(2^G-G-1)\,n_i\}^{-1}, &amp; n_i\ge2,\end{cases} \tag{7}\]</span></p>
-<p><span class="math display">\[R_{\text{split}} = \frac1r\prod_{l\in
+b_j)}{g(b_i)}\times\begin{cases}1, &amp; n_i=1,\\
+\{(2^G-G-1)\,n_i\}^{-1}, &amp; n_i\ge2,\end{cases} \tag{7}</span></p>
+<p><span class="math display">R_{\text{split}} = \frac1r\prod_{l\in
 S}\frac{L_l(u)}{L_l(b_i)}\;\frac{(2^G-G-1)\,|S|\,g(u)}{K\,q(u\mid b_i)},
-\tag{8}\]</span></p>
-<p><span class="math display">\[R_{\text{return}} =
+\tag{8}</span></p>
+<p><span class="math display">R_{\text{return}} =
 \frac1r\,\frac{L_i(u)}{L_i(b_h)}\;\frac{g(u)}{K\,q(u\mid b_h)},\qquad
-R_{\text{switch}} = \frac{L_i(b_k)}{L_i(b_h)}, \tag{9}\]</span></p>
-<p>where in (7) <span class="math inline">\(G=n_j+n_i-1\)</span> is the
-number of guests of <span class="math inline">\(j\)</span> after the
-move, and in (8) <span class="math inline">\(G\)</span> is the number of
-guests of <span class="math inline">\(i\)</span> before it.</p>
+R_{\text{switch}} = \frac{L_i(b_k)}{L_i(b_h)}, \tag{9}</span></p>
+<p>where in (7) <span class="math inline">G=n_j+n_i-1</span> is the
+number of guests of <span class="math inline">j</span> after the move,
+and in (8) <span class="math inline">G</span> is the number of guests of
+<span class="math inline">i</span> before it.</p>
 <p>Each ratio has the same anatomy: the likelihood ratio of the patients
-whose value changes; the prior ratio of the indicators, <span class="math inline">\(r\)</span> for one more guest and <span class="math inline">\(1/r\)</span> for one fewer; the base density <span class="math inline">\(g\)</span> of a home value that is created or
-removed, divided by its proposal density <span class="math inline">\(q\)</span>; and the ratio of the probabilities of
-proposing the move and its reverse. The moves form reverse pairs: a
-cluster move of a home without guests is undone by a return home, a
-cluster move of a home with guests by a split, and a switch by a switch.
-Each ratio is the reciprocal of that of its reverse move, which is what
-detailed balance requires. With <span class="math inline">\(p_c=1\)</span>, every proposed cluster move is
+whose value changes; the prior ratio of the indicators, <span class="math inline">r</span> for one more guest and <span class="math inline">1/r</span> for one fewer; the base density <span class="math inline">g</span> of a home value that is created or removed,
+divided by its proposal density <span class="math inline">q</span>; and
+the ratio of the probabilities of proposing the move and its reverse.
+The moves form reverse pairs: a cluster move of a home without guests is
+undone by a return home, a cluster move of a home with guests by a
+split, and a switch by a switch. Each ratio is the reciprocal of that of
+its reverse move, which is what detailed balance requires. With <span class="math inline">p_c=1</span>, every proposed cluster move is
 accepted and every proposed split and return home is rejected, so the
-chain reaches and keeps <span class="math inline">\(K=1\)</span>; with
-<span class="math inline">\(p_c=0\)</span>, no cluster move is accepted.
-After the <span class="math inline">\(N\)</span> moves, each home value
-is drawn from its full conditional distribution given its members,
-followed by <span class="math inline">\(m\)</span> and <span class="math inline">\(\tau\)</span>.</p>
+chain reaches and keeps <span class="math inline">K=1</span>; with <span class="math inline">p_c=0</span>, no cluster move is accepted. After the
+<span class="math inline">N</span> moves, each home value is drawn from
+its full conditional distribution given its members, followed by <span class="math inline">m</span> and <span class="math inline">\tau</span>.</p>
 <p>The split is essential: it is the reverse of a cluster move of a home
 with guests, and without it such a move could not be undone, so detailed
 balance would fail. Al-Mamun and Chapple (2026) found that a sampler
@@ -617,22 +595,22 @@ seed, as the code used for the paper.</p>
 <p>The defaults, 20,000 iterations with the first half discarded as
 burn-in, follow the paper. Convergence is best checked by running
 several chains from different seeds and comparing them. For the
-clustering model with estimated <span class="math inline">\(p_c\)</span>
-on <code>nof1_example</code>, four chains (seeds 1 to 4) gave posterior
-means of <span class="math inline">\(\beta_3\)</span> between 1.50 and
-1.51 and of <span class="math inline">\(p_c\)</span> between 0.58 and
-0.60, and the potential scale reduction factor was 1.00 for every <span class="math inline">\(\beta_i\)</span> and 1.001 for <span class="math inline">\(p_c\)</span> (code in Section <a href="#sec:recipe">11</a>). In each iteration, about 1.6 of the 10
+clustering model with estimated <span class="math inline">p_c</span> on
+<code>nof1_example</code>, four chains (seeds 1 to 4) gave posterior
+means of <span class="math inline">\beta_3</span> between 1.50 and 1.51
+and of <span class="math inline">p_c</span> between 0.58 and 0.60, and
+the potential scale reduction factor was 1.00 for every <span class="math inline">\beta_i</span> and 1.001 for <span class="math inline">p_c</span> (code in Section <a href="#sec-recipe">11</a>). In each iteration, about 1.6 of the 10
 proposed moves of the effects were accepted. One fit took about 1.3
 seconds on one processor core for these 600 observations, and about 3
 seconds for the 1,537 observations of the Raynaud data.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:output">7 Reading the output: a worked example<a class="anchor" aria-label="anchor" href="#sec:output"></a>
+<h2 id="sec-output">7 Reading the output: a worked example<a class="anchor" aria-label="anchor" href="#sec-output"></a>
 </h2>
 <p>The following code fits the no-pooling reference, the hierarchical
-model and the clustering model with estimated <span class="math inline">\(p_c\)</span> to <code>nof1_example</code>, each
-with the default settings.</p>
+model and the clustering model with estimated <span class="math inline">p_c</span> to <code>nof1_example</code>, each with
+the default settings.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/abdullah-al-mamun-stat/BayesClustNof1" class="external-link">BayesClustNof1</a></span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">nof1_example</span></span>
@@ -647,7 +625,7 @@ with the default settings.</p>
 <p><code><a href="../reference/patient_effects.html">patient_effects()</a></code> returns, for any fit, each patient’s
 posterior mean, an equal-tailed credible interval (95% by default) and
 the posterior probabilities of a positive and of a negative effect.
-Figure <a href="#fig:example">3</a>a compares the three models. The
+Figure <a href="#fig-example">3</a>a compares the three models. The
 clustering model estimates the responders’ effects at 1.50 (95% interval
 0.89 to 2.04) and 1.50 (0.85 to 2.07), against 1.31 and 1.27 in the
 hierarchical model and 1.73 and 1.72 without pooling, and its intervals
@@ -657,53 +635,53 @@ models give patients 3 and 7, and only them, a posterior probability
 above 0.95 of a positive effect. A patient is called a responder when
 this probability, or that of benefit in the direction that matters for
 the outcome, exceeds 0.95 (Al-Mamun and Chapple, 2026).</p>
-<div class="float" id="fig:example">
+<div class="float" id="fig-example">
 <img src="figures/fig3_example.svg" style="width:100.0%" alt="Figure 3: The simulated example (nof1_example; 10 patients, true effect 1.5 for patients 3 and 7 and 0 for the others). (a) Posterior means and 95% credible intervals of the treatment effects under the no-pooling reference, the hierarchical model and the clustering model with estimated p_c; vertical ticks mark the true effects. (b) Posterior similarity matrix of the clustering model: the posterior probability that two patients share a treatment effect, with patients ordered by their true effect. All fits: AR(1) errors, 20,000 iterations (first half discarded), seed 1."><div class="figcaption">Figure 3: The simulated example
 (<code>nof1_example</code>; 10 patients, true effect 1.5 for patients 3
 and 7 and 0 for the others). (a) Posterior means and 95% credible
 intervals of the treatment effects under the no-pooling reference, the
-hierarchical model and the clustering model with estimated <span class="math inline">\(p_c\)</span>; vertical ticks mark the true
-effects. (b) Posterior similarity matrix of the clustering model: the
-posterior probability that two patients share a treatment effect, with
-patients ordered by their true effect. All fits: AR(1) errors, 20,000
-iterations (first half discarded), seed 1.</div>
+hierarchical model and the clustering model with estimated <span class="math inline">p_c</span>; vertical ticks mark the true effects.
+(b) Posterior similarity matrix of the clustering model: the posterior
+probability that two patients share a treatment effect, with patients
+ordered by their true effect. All fits: AR(1) errors, 20,000 iterations
+(first half discarded), seed 1.</div>
 </div>
 </div>
 <div class="section level3">
 <h3 id="clusters">7.2 Clusters<a class="anchor" aria-label="anchor" href="#clusters"></a>
 </h3>
 <p><code>fit$coclustering_beta</code> is the posterior similarity
-matrix: entry <span class="math inline">\((i,j)\)</span> is the
-posterior probability that patients <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> share a treatment effect (Figure <a href="#fig:example">3</a>b). Patients 3 and 7 share a cluster with
+matrix: entry <span class="math inline">(i,j)</span> is the posterior
+probability that patients <span class="math inline">i</span> and <span class="math inline">j</span> share a treatment effect (Figure <a href="#fig-example">3</a>b). Patients 3 and 7 share a cluster with
 probability 0.85, and neither shares one with any other patient with
 probability above 0.06. The eight patients without an effect share
 clusters with probabilities of only 0.26 to 0.42, because the prior
-favours several clusters of similar size (Section <a href="#sec:clust">4</a>), so that in a typical draw they are spread over
-two or three clusters. Their home values are pulled together by <span class="math inline">\(\tau\)</span>, however, so their effects are
-pooled all the same: their posterior means lie between <span class="math inline">\(-0.03\)</span> and 0.27.</p>
+favours several clusters of similar size (Section <a href="#sec-clust">4</a>), so that in a typical draw they are spread over
+two or three clusters. Their home values are pulled together by <span class="math inline">\tau</span>, however, so their effects are pooled
+all the same: their posterior means lie between <span class="math inline">-0.03</span> and 0.27.</p>
 <p><code>fit$n_clusters_summary</code> gives the posterior mean and
-median number of clusters; here the posterior mean of <span class="math inline">\(K\)</span> for the effects is 4.2, with <span class="math inline">\(K=3\)</span> and <span class="math inline">\(K=4\)</span> the most probable values (0.30 and
-0.29). A single partition that summarizes the posterior is given by
-<code><a href="../reference/estimate_partition.html">estimate_partition()</a></code>, which returns the sampled partition
-with the smallest posterior expected variation of information (Meilă,
-2007; Wade and Ghahramani, 2018):</p>
+median number of clusters; here the posterior mean of <span class="math inline">K</span> for the effects is 4.2, with <span class="math inline">K=3</span> and <span class="math inline">K=4</span>
+the most probable values (0.30 and 0.29). A single partition that
+summarizes the posterior is given by <code><a href="../reference/estimate_partition.html">estimate_partition()</a></code>,
+which returns the sampled partition with the smallest posterior expected
+variation of information (Meilă, 2007; Wade and Ghahramani, 2018):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/estimate_partition.html">estimate_partition</a></span><span class="op">(</span><span class="va">fit_c</span><span class="op">$</span><span class="va">posterior_samples</span><span class="op">$</span><span class="va">zeta_beta</span>, loss <span class="op">=</span> <span class="st">"VI"</span><span class="op">)</span><span class="op">$</span><span class="va">groups</span></span>
 <span><span class="co">#&gt; {1, 2, 4, 5, 6, 8, 9, 10}  {3, 7}</span></span></code></pre></div>
-<p>The estimate recovers the true groups. With <span class="math inline">\(p_c\)</span> fixed at 0.3, the same function
-returns <span class="math inline">\(\{3,7\}\)</span>, <span class="math inline">\(\{1,9\}\)</span> and six single patients: the
-prior’s preference for about five clusters dominates the point estimate,
+<p>The estimate recovers the true groups. With <span class="math inline">p_c</span> fixed at 0.3, the same function returns
+<span class="math inline">\{3,7\}</span>, <span class="math inline">\{1,9\}</span> and six single patients: the prior’s
+preference for about five clusters dominates the point estimate,
 although the effects are pooled in the same way. A partition estimate is
 worth reporting only when the posterior number of clusters is clearly
-not the prior’s; the similarity matrix and <span class="math inline">\(\tau\)</span> say more.</p>
+not the prior’s; the similarity matrix and <span class="math inline">\tau</span> say more.</p>
 </div>
 <div class="section level3">
 <h3 id="everything-else">7.3 Everything else<a class="anchor" aria-label="anchor" href="#everything-else"></a>
 </h3>
 <p>A fit holds more than the effects:</p>
 <ul>
-<li><p><code>fit$other_summary</code>: <span class="math inline">\(\sigma^2\)</span>, the base means and standard
-deviations (<span class="math inline">\(m\)</span> and <span class="math inline">\(\tau\)</span> for <span class="math inline">\(\boldsymbol\mu\)</span> and <span class="math inline">\(\boldsymbol\beta\)</span>), <span class="math inline">\(\rho\)</span> and, when estimated, the clustering
+<li><p><code>fit$other_summary</code>: <span class="math inline">\sigma^2</span>, the base means and standard
+deviations (<span class="math inline">m</span> and <span class="math inline">\tau</span> for <span class="math inline">\boldsymbol\mu</span> and <span class="math inline">\boldsymbol\beta</span>), <span class="math inline">\rho</span> and, when estimated, the clustering
 probabilities;</p></li>
 <li><p><code>fit$alpha_summary</code>, <code>fit$gamma_summary</code>
 and <code>fit$delta_summary</code>: the nuisance effects with their
@@ -716,7 +694,7 @@ that each patient is a home;</p></li>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:other">8 Other forms of local borrowing<a class="anchor" aria-label="anchor" href="#sec:other"></a>
+<h2 id="sec-other">8 Other forms of local borrowing<a class="anchor" aria-label="anchor" href="#sec-other"></a>
 </h2>
 <p>Local-borrowing priors fall into three families. <em>Clustering
 priors</em> partition all patients at once and give the members of a
@@ -727,12 +705,12 @@ exchangeable with one common group or stand alone (EXNEX).
 <em>Exchangeability model averaging</em> (MEM) averages, for one primary
 patient at a time, over which other patients are exchangeable with it,
 so that no single partition of all patients is implied. The package fits
-one established method from each family, and Table <a href="#tab:models">2</a> summarizes them.</p>
-<p><span id="tab:models"></span></p>
+one established method from each family, and Table <a href="#tab-models">2</a> summarizes them.</p>
+<p><span id="tab-models"></span></p>
 <p><strong>Table 2:</strong> The models of <code>BayesClustNof1</code>.
 All Bayesian models share the outcome model (1) and its priors; the
-table describes the prior on the effects <span class="math inline">\(\boldsymbol\beta\)</span>, and the same prior is
-placed on the baselines <span class="math inline">\(\boldsymbol\mu\)</span>.</p>
+table describes the prior on the effects <span class="math inline">\boldsymbol\beta</span>, and the same prior is
+placed on the baselines <span class="math inline">\boldsymbol\mu</span>.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -747,21 +725,21 @@ placed on the baselines <span class="math inline">\(\boldsymbol\mu\)</span>.</p>
 <tbody>
 <tr class="odd">
 <td>Hierarchical</td>
-<td>all toward one mean, by an amount set by <span class="math inline">\(\sigma_\beta\)</span>
+<td>all toward one mean, by an amount set by <span class="math inline">\sigma_\beta</span>
 </td>
 <td><code>"hierarchical"</code></td>
 </tr>
 <tr class="even">
 <td>Home–host clustering</td>
-<td>exactly within clusters, partially across them through <span class="math inline">\(\tau\)</span>; <span class="math inline">\(p_c\)</span> fixed or estimated</td>
+<td>exactly within clusters, partially across them through <span class="math inline">\tau</span>; <span class="math inline">p_c</span>
+fixed or estimated</td>
 <td>
 <code>"clustering"</code> (<code>clust_prob = "estimate"</code> or a
 number)</td>
 </tr>
 <tr class="odd">
 <td>DP mixture</td>
-<td>as the clustering model, with the DP partition prior; <span class="math inline">\(\kappa\)</span> calibrated, estimated or
-fixed</td>
+<td>as the clustering model, with the DP partition prior; <span class="math inline">\kappa</span> calibrated, estimated or fixed</td>
 <td>
 <code>"dp"</code> (<code>kappa = "gamma"</code>,
 <code>"calibrated"</code> or a number)</td>
@@ -783,7 +761,7 @@ fixed</td>
 </tr>
 <tr class="odd">
 <td>Complete pooling</td>
-<td>one effect for all (<span class="math inline">\(p_c=1\)</span>)</td>
+<td>one effect for all (<span class="math inline">p_c=1</span>)</td>
 <td><code>"complete_pooling"</code></td>
 </tr>
 </tbody>
@@ -791,32 +769,33 @@ fixed</td>
 <div class="section level3">
 <h3 id="dirichlet-process-mixtures">8.1 Dirichlet-process mixtures<a class="anchor" aria-label="anchor" href="#dirichlet-process-mixtures"></a>
 </h3>
-<p>In a DP mixture, <span class="math inline">\(\beta_i\mid
-G\overset{\text{iid}}{\sim}G\)</span> with <span class="math inline">\(G\sim\mathrm{DP}\{\kappa,\mathcal{N}(m,\tau^2)\}\)</span>
-and the priors on <span class="math inline">\(m\)</span> and <span class="math inline">\(\tau\)</span> of model (4) (Ferguson, 1973;
-Ohlssen, Sharples and Spiegelhalter, 2007). Like the clustering model, a
-DP mixture with this base distribution contains the hierarchical model
-(<span class="math inline">\(\kappa\to\infty\)</span>) and complete
-pooling (<span class="math inline">\(\kappa\to0\)</span>), but its
-partition prior has the cohesion <span class="math inline">\(\kappa\,(n-1)!\)</span> (Section <a href="#sec:clust">4</a>). The package offers two versions: <span class="math inline">\(\kappa\)</span> fixed so that the prior mean
-number of clusters equals that of the clustering model with <span class="math inline">\(p_c=0.3\)</span> (DP-cal; <span class="math inline">\(\kappa=3.93\)</span>, 6.05 and 9.12 for <span class="math inline">\(N=10\)</span>, 20 and 38, from
-<code><a href="../reference/calibrate_dp_kappa.html">calibrate_dp_kappa()</a></code>), and <span class="math inline">\(\kappa\sim\mathrm{Gamma}(1,1)\)</span>, learned
-from the data (DP-<span class="math inline">\(\Gamma\)</span>). Both are
-sampled with Algorithm 8 of Neal (2000) with three auxiliary values, and
-<span class="math inline">\(\kappa\)</span> in DP-<span class="math inline">\(\Gamma\)</span> with the update of Escobar and
-West (1995).</p>
+<p>In a DP mixture, <span class="math inline">\beta_i\mid
+G\overset{\text{iid}}{\sim}G</span> with <span class="math inline">G\sim\mathrm{DP}\{\kappa,\mathcal{N}(m,\tau^2)\}</span>
+and the priors on <span class="math inline">m</span> and <span class="math inline">\tau</span> of model (4) (Ferguson, 1973; Ohlssen,
+Sharples and Spiegelhalter, 2007). Like the clustering model, a DP
+mixture with this base distribution contains the hierarchical model
+(<span class="math inline">\kappa\to\infty</span>) and complete pooling
+(<span class="math inline">\kappa\to0</span>), but its partition prior
+has the cohesion <span class="math inline">\kappa\,(n-1)!</span>
+(Section <a href="#sec-clust">4</a>). The package offers two versions:
+<span class="math inline">\kappa</span> fixed so that the prior mean
+number of clusters equals that of the clustering model with <span class="math inline">p_c=0.3</span> (DP-cal; <span class="math inline">\kappa=3.93</span>, 6.05 and 9.12 for <span class="math inline">N=10</span>, 20 and 38, from
+<code><a href="../reference/calibrate_dp_kappa.html">calibrate_dp_kappa()</a></code>), and <span class="math inline">\kappa\sim\mathrm{Gamma}(1,1)</span>, learned from
+the data (DP-<span class="math inline">\Gamma</span>). Both are sampled
+with Algorithm 8 of Neal (2000) with three auxiliary values, and <span class="math inline">\kappa</span> in DP-<span class="math inline">\Gamma</span> with the update of Escobar and West
+(1995).</p>
 </div>
 <div class="section level3">
 <h3 id="exnex">8.2 EXNEX<a class="anchor" aria-label="anchor" href="#exnex"></a>
 </h3>
 <p>In the exchangeability–nonexchangeability model (Neuenschwander et
 al., 2016), a patient’s effect is, with prior probability 0.5,
-exchangeable, <span class="math inline">\(\beta_i\sim\mathcal{N}(m,\tau^2)\)</span>, and
-otherwise has its own weakly informative prior, <span class="math inline">\(\beta_i\sim\mathcal{N}(0,5^2)\)</span>; for <span class="math inline">\(\mu_i\)</span> the nonexchangeable prior is <span class="math inline">\(\mathcal{N}(\bar y,10^2)\)</span>, where <span class="math inline">\(\bar y\)</span> is the average of the patients’
-sample means. The exchangeable mean has the vague prior <span class="math inline">\(m\sim\mathcal{N}(0,100^2)\)</span> for <span class="math inline">\(\boldsymbol\beta\)</span> and <span class="math inline">\(\mathcal{N}(\bar y,100^2)\)</span> for <span class="math inline">\(\boldsymbol\mu\)</span> (with a flat prior the
-posterior would be improper), and <span class="math inline">\(\tau\)</span> the half-Cauchy prior of model (4).
-EXNEX protects outlying patients from the majority, but outlying
-patients do not borrow from each other.
+exchangeable, <span class="math inline">\beta_i\sim\mathcal{N}(m,\tau^2)</span>, and
+otherwise has its own weakly informative prior, <span class="math inline">\beta_i\sim\mathcal{N}(0,5^2)</span>; for <span class="math inline">\mu_i</span> the nonexchangeable prior is <span class="math inline">\mathcal{N}(\bar y,10^2)</span>, where <span class="math inline">\bar y</span> is the average of the patients’ sample
+means. The exchangeable mean has the vague prior <span class="math inline">m\sim\mathcal{N}(0,100^2)</span> for <span class="math inline">\boldsymbol\beta</span> and <span class="math inline">\mathcal{N}(\bar y,100^2)</span> for <span class="math inline">\boldsymbol\mu</span> (with a flat prior the
+posterior would be improper), and <span class="math inline">\tau</span>
+the half-Cauchy prior of model (4). EXNEX protects outlying patients
+from the majority, but outlying patients do not borrow from each other.
 <code>fit$exchangeability_summary</code> gives each patient’s posterior
 probability of being exchangeable.</p>
 </div>
@@ -826,20 +805,20 @@ probability of being exchangeable.</p>
 <p>MEMs (Kaizer, Koopmeiners and Hobbs, 2018) work from summary
 estimates, so the package uses them in two stages. First, model (1),
 with all its effects treated as fixed, is fitted by generalized least
-squares with AR(1) errors, with <span class="math inline">\(\rho\)</span> estimated by maximum profile
-likelihood; this gives each patient’s separate estimate <span class="math inline">\(\hat\beta_i\)</span> and standard error <span class="math inline">\(s_i\)</span> (<code>fit$first_stage</code>).
-Second, each patient in turn is the primary source and the others are
-supplementary sources: a Gaussian MEM with known variances <span class="math inline">\(s_i^2\)</span>, flat priors on the source means
-and prior probability <span class="math inline">\(1/2\)</span> that each
-source is exchangeable with the primary one averages in closed form over
-the <span class="math inline">\(2^{N-1}\)</span> sets of exchangeable
-sources. With more than 11 patients, the package follows the iterated
-MEM of Brown et al. (2021) and keeps the 10 sources with the largest
-marginal posterior probability of exchangeability
-(<code>fit$sources</code>). Choosing the sources by their similarity to
-the primary estimate and then treating them as exchangeable uses the
-data twice, which Section <a href="#sec:raynaud">9</a> shows can produce
-apparent responders.</p>
+squares with AR(1) errors, with <span class="math inline">\rho</span>
+estimated by maximum profile likelihood; this gives each patient’s
+separate estimate <span class="math inline">\hat\beta_i</span> and
+standard error <span class="math inline">s_i</span>
+(<code>fit$first_stage</code>). Second, each patient in turn is the
+primary source and the others are supplementary sources: a Gaussian MEM
+with known variances <span class="math inline">s_i^2</span>, flat priors
+on the source means and prior probability <span class="math inline">1/2</span> that each source is exchangeable with the
+primary one averages in closed form over the <span class="math inline">2^{N-1}</span> sets of exchangeable sources. With
+more than 11 patients, the package follows the iterated MEM of Brown et
+al. (2021) and keeps the 10 sources with the largest marginal posterior
+probability of exchangeability (<code>fit$sources</code>). Choosing the
+sources by their similarity to the primary estimate and then treating
+them as exchangeable uses the data twice, which Section <a href="#sec-raynaud">9</a> shows can produce apparent responders.</p>
 </div>
 <div class="section level3">
 <h3 id="what-the-simulations-showed">8.4 What the simulations showed<a class="anchor" aria-label="anchor" href="#what-the-simulations-showed"></a>
@@ -847,41 +826,41 @@ apparent responders.</p>
 <p>Al-Mamun and Chapple (2026) compared these models on the same 80,000
 simulated series of N-of-1 trials, in 80 settings covering rare
 responders and grouped, continuous and null effects. The clustering
-model with <span class="math inline">\(p_c=0.3\)</span> had a lower root
+model with <span class="math inline">p_c=0.3</span> had a lower root
 mean squared error (RMSE) than the hierarchical model in all 80
-settings, 21% to 49% lower for rare responders; with <span class="math inline">\(p_c\)</span> estimated, it was also more accurate
-than the hierarchical model in all 80. The clustering model with
-estimated <span class="math inline">\(p_c\)</span> and the DP mixture
-that learns its concentration were the most accurate models overall: the
-clustering model was more accurate for tied and continuous effects and
-better calibrated, whereas the DP mixture was more accurate for rare
-responders and null effects. How much a prior lets patients cluster
-mattered more than its form: the clustering model and the DP mixture
-calibrated to the same prior number of clusters were almost equally
-accurate. EXNEX improved on the hierarchical model but remained less
-accurate than the clustering models for rare responders, and MEM was
-less accurate than the hierarchical model in 50 of the 80 settings. In a
-separate study, the clustering model with <span class="math inline">\(p_c=0.3\)</span> gained nothing, and its intervals
-under-covered, when clustered effects were compressed into a narrow
-range.</p>
+settings, 21% to 49% lower for rare responders; with <span class="math inline">p_c</span> estimated, it was also more accurate than
+the hierarchical model in all 80. The clustering model with estimated
+<span class="math inline">p_c</span> and the DP mixture that learns its
+concentration were the most accurate models overall: the clustering
+model was more accurate for tied and continuous effects and better
+calibrated, whereas the DP mixture was more accurate for rare responders
+and null effects. How much a prior lets patients cluster mattered more
+than its form: the clustering model and the DP mixture calibrated to the
+same prior number of clusters were almost equally accurate. EXNEX
+improved on the hierarchical model but remained less accurate than the
+clustering models for rare responders, and MEM was less accurate than
+the hierarchical model in 50 of the 80 settings. In a separate study,
+the clustering model with <span class="math inline">p_c=0.3</span>
+gained nothing, and its intervals under-covered, when clustered effects
+were compressed into a narrow range.</p>
 </div>
 <div class="section level3">
 <h3 id="all-models-on-the-example">8.5 All models on the example<a class="anchor" aria-label="anchor" href="#all-models-on-the-example"></a>
 </h3>
-<p>Table <a href="#tab:example">3</a> fits every model to
+<p>Table <a href="#tab-example">3</a> fits every model to
 <code>nof1_example</code>. Every local-borrowing model is more accurate
 here than the hierarchical model, and all of them call patients 3 and 7,
 and only them, responders. One simulated series cannot rank the models,
 however: MEM does well here because the two groups are far apart and
 each patient’s ten most similar sources are the right ones, which
-Section <a href="#sec:raynaud">9</a> shows is not always so.</p>
-<p><span id="tab:example"></span></p>
+Section <a href="#sec-raynaud">9</a> shows is not always so.</p>
+<p><span id="tab-example"></span></p>
 <p><strong>Table 3:</strong> All models fitted to
 <code>nof1_example</code> with
 <code>nof1_fit(d, model = ..., seed = 1)</code> (AR(1) errors, 20,000
 iterations). RMSE: root mean squared error of the posterior means
-against the true effects. Width: mean width of the 95% intervals. <span class="math inline">\(K_\beta\)</span>: posterior mean number of
-clusters of the effects.</p>
+against the true effects. Width: mean width of the 95% intervals. <span class="math inline">K_\beta</span>: posterior mean number of clusters of
+the effects.</p>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="16%">
@@ -896,7 +875,7 @@ clusters of the effects.</p>
 <th>RMSE</th>
 <th>Width</th>
 <th>Intervals covering the truth</th>
-<th><span class="math inline">\(K_\beta\)</span></th>
+<th><span class="math inline">K_\beta</span></th>
 <th>Responders</th>
 </tr></thead>
 <tbody>
@@ -917,7 +896,7 @@ clusters of the effects.</p>
 <td>3, 7</td>
 </tr>
 <tr class="odd">
-<td>Clustering, <span class="math inline">\(p_c\)</span> estimated</td>
+<td>Clustering, <span class="math inline">p_c</span> estimated</td>
 <td>0.094</td>
 <td>1.03</td>
 <td>10 of 10</td>
@@ -925,7 +904,7 @@ clusters of the effects.</p>
 <td>3, 7</td>
 </tr>
 <tr class="even">
-<td>Clustering, <span class="math inline">\(p_c=0.3\)</span>
+<td>Clustering, <span class="math inline">p_c=0.3</span>
 </td>
 <td>0.115</td>
 <td>1.08</td>
@@ -934,7 +913,7 @@ clusters of the effects.</p>
 <td>3, 7</td>
 </tr>
 <tr class="odd">
-<td>DP-cal (<span class="math inline">\(\kappa=3.93\)</span>)</td>
+<td>DP-cal (<span class="math inline">\kappa=3.93</span>)</td>
 <td>0.096</td>
 <td>1.04</td>
 <td>10 of 10</td>
@@ -942,7 +921,7 @@ clusters of the effects.</p>
 <td>3, 7</td>
 </tr>
 <tr class="even">
-<td>DP-<span class="math inline">\(\Gamma\)</span>
+<td>DP-<span class="math inline">\Gamma</span>
 </td>
 <td>0.059</td>
 <td>0.85</td>
@@ -971,7 +950,7 @@ clusters of the effects.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:raynaud">9 A real series: sildenafil for Raynaud phenomenon<a class="anchor" aria-label="anchor" href="#sec:raynaud"></a>
+<h2 id="sec-raynaud">9 A real series: sildenafil for Raynaud phenomenon<a class="anchor" aria-label="anchor" href="#sec-raynaud"></a>
 </h2>
 <p>Roustit et al. (2018) conducted N-of-1 trials of on-demand sildenafil
 in patients with Raynaud phenomenon and made the data public (Roustit et
@@ -980,8 +959,8 @@ periods (placebo, sildenafil 40 mg and 80 mg) in random order, and the
 Raynaud Condition Score (RCS; 0 to 10, lower values meaning fewer
 symptoms) was recorded daily. The data set <code>raynaud</code> compares
 placebo with 40 mg in 38 patients and 1,537 daily observations, with
-<span class="math inline">\(t\)</span> the day of the week and <span class="math inline">\(P\)</span> the position of the week among the two
-retained weeks of its block. A negative <span class="math inline">\(\beta_i\)</span> favours sildenafil.</p>
+<span class="math inline">t</span> the day of the week and <span class="math inline">P</span> the position of the week among the two
+retained weeks of its block. A negative <span class="math inline">\beta_i</span> favours sildenafil.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">raynaud</span></span>
 <span><span class="va">fit_np</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nof1_fit.html">nof1_fit</a></span><span class="op">(</span><span class="va">r</span>, model <span class="op">=</span> <span class="st">"no_pooling"</span>,   seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span>
@@ -994,23 +973,21 @@ retained weeks of its block. A negative <span class="math inline">\(\beta_i\)</s
 <h3 id="little-heterogeneity-no-individual-responder">9.1 Little heterogeneity, no individual responder<a class="anchor" aria-label="anchor" href="#little-heterogeneity-no-individual-responder"></a>
 </h3>
 <p>All pooling models estimate a small average effect: in the
-hierarchical model, <span class="math inline">\(\bar\beta=-0.09\)</span>
-(95% interval <span class="math inline">\(-0.32\)</span> to 0.11), with
+hierarchical model, <span class="math inline">\bar\beta=-0.09</span>
+(95% interval <span class="math inline">-0.32</span> to 0.11), with
 posterior probability 0.79 that it is negative, and in the clustering
-model <span class="math inline">\(-0.07\)</span> (<span class="math inline">\(-0.25\)</span> to 0.11). The autocorrelation is
-<span class="math inline">\(\rho=0.22\)</span> (0.16 to 0.28). The data
-show very little heterogeneity: the posterior median of <span class="math inline">\(\sigma_\beta\)</span> is 0.09 (0.01 to 0.31), and
-that of <span class="math inline">\(\tau\)</span> in the clustering
-model 0.10 (0.01 to 0.38). Both models therefore pull all 38 effects
-close to the average, to between <span class="math inline">\(-0.13\)</span> and <span class="math inline">\(-0.03\)</span> in the hierarchical model
-(Figure <a href="#fig:raynaud">4</a>). No patient’s 95% interval
-excludes zero in either model, and the largest posterior probability of
-benefit is 0.79 (hierarchical) and 0.76 (clustering).</p>
-<div class="float" id="fig:raynaud">
+model <span class="math inline">-0.07</span> (<span class="math inline">-0.25</span> to 0.11). The autocorrelation is <span class="math inline">\rho=0.22</span> (0.16 to 0.28). The data show very
+little heterogeneity: the posterior median of <span class="math inline">\sigma_\beta</span> is 0.09 (0.01 to 0.31), and that
+of <span class="math inline">\tau</span> in the clustering model 0.10
+(0.01 to 0.38). Both models therefore pull all 38 effects close to the
+average, to between <span class="math inline">-0.13</span> and <span class="math inline">-0.03</span> in the hierarchical model (Figure <a href="#fig-raynaud">4</a>). No patient’s 95% interval excludes zero in
+either model, and the largest posterior probability of benefit is 0.79
+(hierarchical) and 0.76 (clustering).</p>
+<div class="float" id="fig-raynaud">
 <img src="figures/fig4_raynaud.svg" style="width:100.0%" alt="Figure 4: Effects of sildenafil 40 mg on the Raynaud Condition Score in 38 patients (raynaud): posterior means and 95% credible intervals under the hierarchical model, the no-pooling reference and the clustering model with estimated p_c, with patients ordered by their no-pooling estimate. All fits: AR(1) errors, 20,000 iterations (first half discarded), seed 123."><div class="figcaption">Figure 4: Effects of sildenafil 40 mg on the
 Raynaud Condition Score in 38 patients (<code>raynaud</code>): posterior
 means and 95% credible intervals under the hierarchical model, the
-no-pooling reference and the clustering model with estimated <span class="math inline">\(p_c\)</span>, with patients ordered by their
+no-pooling reference and the clustering model with estimated <span class="math inline">p_c</span>, with patients ordered by their
 no-pooling estimate. All fits: AR(1) errors, 20,000 iterations (first
 half discarded), seed 123.</div>
 </div>
@@ -1018,15 +995,15 @@ half discarded), seed 123.</div>
 <div class="section level3">
 <h3 id="when-the-clusters-are-the-priors">9.2 When the clusters are the prior’s<a class="anchor" aria-label="anchor" href="#when-the-clusters-are-the-priors"></a>
 </h3>
-<p>The clustering model with estimated <span class="math inline">\(p_c\)</span> finds 14.5 clusters of effects on
-average. With <span class="math inline">\(p_c\)</span> fixed at 0.3, the
+<p>The clustering model with estimated <span class="math inline">p_c</span> finds 14.5 clusters of effects on
+average. With <span class="math inline">p_c</span> fixed at 0.3, the
 posterior median is 15 (95% interval 12 to 19), and the prior mean for
 38 patients is 15.4; every pair of patients shares a cluster with
-posterior probability 0.04 to 0.07. The posterior of <span class="math inline">\(p_c\)</span>, with mean 0.49 and 95% interval 0.01
-to 0.97, is essentially its <span class="math inline">\(\mathrm{Beta}(1,1)\)</span> prior. When the
-effects are this similar, the data carry almost no information about the
+posterior probability 0.04 to 0.07. The posterior of <span class="math inline">p_c</span>, with mean 0.49 and 95% interval 0.01 to
+0.97, is essentially its <span class="math inline">\mathrm{Beta}(1,1)</span> prior. When the effects
+are this similar, the data carry almost no information about the
 partition, and the number of clusters reflects the prior. The partition
-should not be interpreted; the small <span class="math inline">\(\tau\)</span>, which says that the home values are
+should not be interpreted; the small <span class="math inline">\tau</span>, which says that the home values are
 nearly equal, is the finding.</p>
 </div>
 <div class="section level3">
@@ -1034,45 +1011,47 @@ nearly equal, is the finding.</p>
 </h3>
 <p>The no-pooling reference behaves differently: its intervals are 3.6
 times as wide as those of the hierarchical model, and it gives patient
-31 an effect of <span class="math inline">\(-1.51\)</span> (<span class="math inline">\(-2.89\)</span> to <span class="math inline">\(-0.10\)</span>), with posterior probability 0.98
-of benefit, and patient 32 a posterior probability above 0.95 of harm.
-Yet the 38 separate estimates of the first stage of MEM have a standard
+31 an effect of <span class="math inline">-1.51</span> (<span class="math inline">-2.89</span> to <span class="math inline">-0.10</span>), with posterior probability 0.98 of
+benefit, and patient 32 a posterior probability above 0.95 of harm. Yet
+the 38 separate estimates of the first stage of MEM have a standard
 deviation of 0.52, while their standard errors have a root mean square
 of 0.57: the estimates vary no more than sampling error alone would make
 them vary if every patient had the same effect. The models that estimate
 the amount of pooling rightly decline to single out these patients; the
-hierarchical model gives patient 31 an effect of <span class="math inline">\(-0.13\)</span> (<span class="math inline">\(-0.51\)</span> to 0.19).</p>
+hierarchical model gives patient 31 an effect of <span class="math inline">-0.13</span> (<span class="math inline">-0.51</span>
+to 0.19).</p>
 <p>The other local-borrowing models agree with the clustering model,
 except MEM. DP-cal gives similar results (mean interval width 0.68,
-against 0.64 for the clustering model), and DP-<span class="math inline">\(\Gamma\)</span> learns a small concentration
-(<span class="math inline">\(\kappa\)</span> 0.61 on average, 2.5
-clusters) and pools more (width 0.48). EXNEX assigns patients to its
-exchangeable component with posterior probability 0.85 on average and
-leaves the remaining weight on its almost unpooled component, so its
-intervals are twice as wide (1.29). MEM, in contrast, excludes zero from
-the 95% intervals of six patients, three in each direction. For patient
-31, whose separate estimate (<span class="math inline">\(-1.36\)</span>)
-is the most negative of all, MEM keeps as sources the ten patients with
-the next most negative estimates (<span class="math inline">\(-0.88\)</span> to <span class="math inline">\(-0.38\)</span>) and pools with them: an estimate
+against 0.64 for the clustering model), and DP-<span class="math inline">\Gamma</span> learns a small concentration (<span class="math inline">\kappa</span> 0.61 on average, 2.5 clusters) and
+pools more (width 0.48). EXNEX assigns patients to its exchangeable
+component with posterior probability 0.85 on average and leaves the
+remaining weight on its almost unpooled component, so its intervals are
+twice as wide (1.29). MEM, in contrast, excludes zero from the 95%
+intervals of six patients, three in each direction. For patient 31,
+whose separate estimate (<span class="math inline">-1.36</span>) is the
+most negative of all, MEM keeps as sources the ten patients with the
+next most negative estimates (<span class="math inline">-0.88</span> to
+<span class="math inline">-0.38</span>) and pools with them: an estimate
 that is extreme by chance is pooled with other extreme estimates instead
 of being shrunk toward the majority.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="sec:choose">10 Choosing a model and its settings<a class="anchor" aria-label="anchor" href="#sec:choose"></a>
+<h2 id="sec-choose">10 Choosing a model and its settings<a class="anchor" aria-label="anchor" href="#sec-choose"></a>
 </h2>
 <ul>
 <li><p><strong>The default.</strong> Fit the clustering model with
-estimated <span class="math inline">\(p_c\)</span>,
+estimated <span class="math inline">p_c</span>,
 <code>nof1_fit(data)</code>. It adapts the amount of clustering to the
 data, and in the simulations of the paper it was as accurate overall as
 the most accurate alternative and better calibrated.</p></li>
 <li><p><strong>A comparator.</strong> Fit the hierarchical model too,
-with <span class="math inline">\(\sigma_\beta\)</span> estimated. If the
-two models agree, as in the Raynaud data, the conclusion does not depend
-on the form of borrowing.</p></li>
-<li><p><strong>A fixed <span class="math inline">\(p_c\)</span>.</strong> With <span class="math inline">\(p_c\)</span> fixed, refit with several values
-(<code>clust_prob</code> = 0.1, 0.3, 0.5); a fixed <span class="math inline">\(p_c=0.1\)</span> is an option when calibrated
+with <span class="math inline">\sigma_\beta</span> estimated. If the two
+models agree, as in the Raynaud data, the conclusion does not depend on
+the form of borrowing.</p></li>
+<li><p><strong>A fixed <span class="math inline">p_c</span>.</strong>
+With <span class="math inline">p_c</span> fixed, refit with several
+values (<code>clust_prob</code> = 0.1, 0.3, 0.5); a fixed <span class="math inline">p_c=0.1</span> is an option when calibrated
 intervals for individual patients are the priority. Larger values help
 when a few patients differ strongly, but they worsen calibration and
 slow the mixing of the chain.</p></li>
@@ -1087,9 +1066,9 @@ different scale, rescale it or adjust them.</p></li>
 different seeds and compare them; increase <code>iter</code> if they
 differ.</p></li>
 <li><p><strong>Reporting.</strong> Report each patient’s effect with its
-interval and its posterior probability of benefit; report <span class="math inline">\(\sigma_\beta\)</span> or <span class="math inline">\(\tau\)</span>; show the similarity matrix; report
-a partition only when the posterior number of clusters is clearly not
-the prior’s (compare with <code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code>).</p></li>
+interval and its posterior probability of benefit; report <span class="math inline">\sigma_\beta</span> or <span class="math inline">\tau</span>; show the similarity matrix; report a
+partition only when the posterior number of clusters is clearly not the
+prior’s (compare with <code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code>).</p></li>
 <li><p><strong>Calibration.</strong> When effects are compressed into a
 narrow range, the intervals of the clustering model can under-cover,
 mainly for the patients with the most extreme effects. If decisions
@@ -1104,21 +1083,21 @@ but 13% with 20 and 40% with 38 (Al-Mamun and Chapple, 2026).</p></li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="sec:recipe">11 A recipe<a class="anchor" aria-label="anchor" href="#sec:recipe"></a>
+<h2 id="sec-recipe">11 A recipe<a class="anchor" aria-label="anchor" href="#sec-recipe"></a>
 </h2>
 <ol style="list-style-type: decimal">
 <li><p><strong>Arrange the data</strong> with one row per observation,
-sorted by patient and time, and the columns of Table <a href="#tab:columns">1</a>.</p></li>
-<li><p><strong>Fit the clustering model with estimated <span class="math inline">\(p_c\)</span></strong> and AR(1) errors, the
-defaults of <code><a href="../reference/nof1_fit.html">nof1_fit()</a></code>.</p></li>
+sorted by patient and time, and the columns of Table <a href="#tab-columns">1</a>.</p></li>
+<li><p><strong>Fit the clustering model with estimated <span class="math inline">p_c</span></strong> and AR(1) errors, the defaults
+of <code><a href="../reference/nof1_fit.html">nof1_fit()</a></code>.</p></li>
 <li><p><strong>Check convergence</strong> with two to four chains from
 different seeds.</p></li>
 <li><p><strong>Report the patient-specific effects</strong> with their
 intervals and posterior probabilities of benefit, oriented so that the
 sign of benefit is clear.</p></li>
-<li><p><strong>Describe the heterogeneity</strong> through <span class="math inline">\(\tau\)</span> (or <span class="math inline">\(\sigma_\beta\)</span>), the posterior of <span class="math inline">\(p_c\)</span> and the similarity matrix, and
-compare the posterior number of clusters with its prior before
-interpreting any partition.</p></li>
+<li><p><strong>Describe the heterogeneity</strong> through <span class="math inline">\tau</span> (or <span class="math inline">\sigma_\beta</span>), the posterior of <span class="math inline">p_c</span> and the similarity matrix, and compare
+the posterior number of clusters with its prior before interpreting any
+partition.</p></li>
 <li><p><strong>Compare with the hierarchical model,</strong> and with
 other local-borrowing models if the conclusions depend on the form of
 borrowing.</p></li>
@@ -1194,14 +1173,14 @@ first-stage estimates and the sources kept for each patient</td>
 <tr class="odd">
 <td><code><a href="../reference/prior_n_clusters.html">prior_n_clusters()</a></code></td>
 <td>Prior distribution and mean of the number of clusters under the
-home–host prior (<span class="math inline">\(p_c\)</span>) or a DP prior
-(<span class="math inline">\(\kappa\)</span>), with <span class="math inline">\(\log Z(r)\)</span>
+home–host prior (<span class="math inline">p_c</span>) or a DP prior
+(<span class="math inline">\kappa</span>), with <span class="math inline">\log Z(r)</span>
 </td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/calibrate_dp_kappa.html">calibrate_dp_kappa()</a></code></td>
 <td>The DP concentration with the same prior mean number of clusters as
-the home–host prior with a given <span class="math inline">\(p_c\)</span>
+the home–host prior with a given <span class="math inline">p_c</span>
 </td>
 </tr>
 <tr class="odd">
